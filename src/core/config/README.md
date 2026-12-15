@@ -10,4 +10,5 @@ Variables de entorno validadas con Zod en `env.ts` (`validateEnv`, `getEnv`, cac
 | `APP_NAME` | Nombre mostrado en la documentación (`RECI-QUITO`). |
 | `CORS_ORIGIN` | `*` o lista separada por comas (Expo). |
 | `AUTH_SECRET` | Clave de firma JWT, ≥32 caracteres. |
+| `RAIN_BONUS_ACTIVE` | `true` activa el bono ×1.10 en las entregas (provisional hasta la Fase 5). |
 | `DOCS_PUBLIC` | `true` = docs abiertas; si no, exige `DOCS_USER` y `DOCS_PASSWORD`. |

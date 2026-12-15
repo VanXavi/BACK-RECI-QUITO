@@ -9,6 +9,10 @@ const envSchema = z.object({
   APP_NAME: z.string().min(1).default('RECI-QUITO'),
   CORS_ORIGIN: z.string().default('*'),
   AUTH_SECRET: z.string().min(32, 'AUTH_SECRET must be at least 32 characters'),
+  RAIN_BONUS_ACTIVE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   DOCS_PUBLIC: z
     .enum(['true', 'false'])
     .default('false')

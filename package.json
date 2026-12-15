@@ -25,7 +25,8 @@
     "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config=drizzle.config.ts",
     "db:push": "drizzle-kit push --config=drizzle.config.ts",
-    "db:seed": "bun src/core/database/seed.ts"
+    "db:seed": "bun src/core/database/seed.ts",
+    "dev:station-token": "bun src/modules/recycling/utils/issue-token.cli.ts"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.2",
