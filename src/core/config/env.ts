@@ -1,4 +1,4 @@
-﻿import { existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 
@@ -6,8 +6,18 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  APP_NAME: z.string().min(1).default('RECI-QUITO'),
   CORS_ORIGIN: z.string().default('*'),
-  AUTH_SECRET: z.string().min(16, 'AUTH_SECRET must be at least 16 characters'),
+  AUTH_SECRET: z.string().min(32, 'AUTH_SECRET must be at least 32 characters'),
+  DOCS_PUBLIC: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  DOCS_USER: z.string().min(1).optional(),
+  DOCS_PASSWORD: z.string().min(1).optional(),
+}).refine((env) => env.DOCS_PUBLIC || (env.DOCS_USER && env.DOCS_PASSWORD), {
+  message: 'DOCS_USER and DOCS_PASSWORD are required when DOCS_PUBLIC is not true',
+  path: ['DOCS_USER'],
 });
 
 export type Env = z.infer<typeof envSchema>;

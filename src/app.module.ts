@@ -1,7 +1,12 @@
-﻿import { Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config';
-import { validateEnv } from './config/env.js';
-import { DatabaseModule } from './database/database.module.js';
+import { validateEnv } from './core/config/env.js';
+import { ResponseEnvelopeInterceptor } from './core/common/interceptors/response-envelope.interceptor.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { DatabaseModule } from './core/database/database.module.js';
+import { UserModule } from './modules/user/user.module.js';
 
 @Module({
   imports: [
@@ -10,7 +15,14 @@ import { DatabaseModule } from './database/database.module.js';
       cache: true,
       validate: (config) => validateEnv(config),
     }),
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
     DatabaseModule,
+    AuthModule,
+    UserModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
   ],
 })
 export class AppModule {}

@@ -1,0 +1,13 @@
+# `config`
+
+Variables de entorno validadas con Zod en `env.ts` (`validateEnv`, `getEnv`, caché por proceso). La app no arranca si faltan o son inválidas.
+
+| Variable | Descripción |
+| --- | --- |
+| `PORT` | Puerto (3000). |
+| `NODE_ENV` | `development` / `test` / `production`. |
+| `DATABASE_URL` | Conexión PostgreSQL (obligatoria). |
+| `APP_NAME` | Nombre mostrado en la documentación (`RECI-QUITO`). |
+| `CORS_ORIGIN` | `*` o lista separada por comas (Expo). |
+| `AUTH_SECRET` | Clave de firma JWT, ≥32 caracteres. |
+| `DOCS_PUBLIC` | `true` = docs abiertas; si no, exige `DOCS_USER` y `DOCS_PASSWORD`. |

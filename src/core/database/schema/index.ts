@@ -1,4 +1,4 @@
-﻿import { relations } from 'drizzle-orm';
+import { relations } from 'drizzle-orm';
 import {
   boolean,
   integer,
@@ -58,7 +58,11 @@ export const recyclingStations = pgTable(
     schedule: varchar('schedule', { length: 120 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('recycling_stations_zone_idx').on(table.zone)],
+  (table) => [
+    index('recycling_stations_zone_idx').on(table.zone),
+    index('recycling_stations_status_idx').on(table.status),
+    index('recycling_stations_lat_lng_idx').on(table.latitude, table.longitude),
+  ],
 );
 
 export const deliveries = pgTable(
@@ -79,6 +83,7 @@ export const deliveries = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('deliveries_qr_session_token_uq').on(table.qrSessionToken),
     index('deliveries_user_id_idx').on(table.userId),
     index('deliveries_station_id_idx').on(table.stationId),
     index('deliveries_created_at_idx').on(table.createdAt),
@@ -107,6 +112,7 @@ export const rewards = pgTable('rewards', {
   category: rewardCategoryEnum('category').notNull(),
   pointsCost: integer('points_cost').notNull(),
   originalPrice: numeric('original_price', { precision: 8, scale: 2 }),
+  promoPrice: numeric('promo_price', { precision: 8, scale: 2 }),
   redemptionType: redemptionTypeEnum('redemption_type').notNull(),
   imageUrl: text('image_url'),
   logoUrl: text('logo_url'),
@@ -128,7 +134,7 @@ export const redemptions = pgTable(
     uniqueUuid: uuid('unique_uuid').notNull().unique(),
     couponCode: varchar('coupon_code', { length: 10 }).unique(),
     qrPayload: text('qr_payload'),
-    qrHmac: varchar('qr_hmac', { length: 64 }).notNull(),
+    qrSignature: varchar('qr_signature', { length: 64 }).notNull(),
     status: redemptionStatusEnum('status').notNull().default('ACTIVE'),
     pointsSpent: integer('points_spent').notNull(),
     usedAt: timestamp('used_at', { withTimezone: true }),
@@ -138,7 +144,7 @@ export const redemptions = pgTable(
   (table) => [
     index('redemptions_user_id_idx').on(table.userId),
     index('redemptions_reward_id_idx').on(table.rewardId),
-    index('redemptions_status_idx').on(table.status),
+    index('redemptions_user_status_idx').on(table.userId, table.status),
   ],
 );
 
@@ -159,8 +165,34 @@ export const pointTransactions = pgTable(
   (table) => [
     index('point_transactions_user_id_idx').on(table.userId),
     index('point_transactions_created_at_idx').on(table.createdAt),
+    index('point_transactions_reference_idx').on(table.referenceType, table.referenceId),
   ],
 );
+
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: varchar('id', { length: 128 }).primaryKey(),
+    familyId: varchar('family_id', { length: 128 }).notNull(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    claims: jsonb('claims').$type<Record<string, unknown>>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    familyExpiresAt: timestamp('family_expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('refresh_tokens_user_id_idx').on(table.userId),
+    index('refresh_tokens_family_id_idx').on(table.familyId),
+  ],
+);
+
+export const revokedRefreshFamilies = pgTable('revoked_refresh_families', {
+  familyId: varchar('family_id', { length: 128 }).primaryKey(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const usersRelations = relations(users, ({ many }) => ({
   deliveries: many(deliveries),

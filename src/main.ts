@@ -1,4 +1,4 @@
-﻿import { NestFactory } from '@nestjs/core';
+import { NestFactory } from '@nestjs/core';
 import {
   FastifyAdapter,
   type NestFastifyApplication,
@@ -8,8 +8,9 @@ import helmet from '@fastify/helmet';
 import compress from '@fastify/compress';
 import multipart from '@fastify/multipart';
 import { AppModule } from './app.module.js';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
-import { getEnv } from './config/env.js';
+import { HttpExceptionFilter } from './core/common/filters/http-exception.filter.js';
+import { getEnv } from './core/config/env.js';
+import { setupDocs } from './core/docs/setup-docs.js';
 
 async function bootstrap(): Promise<void> {
   const env = getEnv();
@@ -46,6 +47,8 @@ async function bootstrap(): Promise<void> {
       fileSize: 5 * 1024 * 1024,
     },
   });
+
+  setupDocs(app, env);
 
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
 }

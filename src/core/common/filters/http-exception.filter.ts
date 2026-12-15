@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   ArgumentsHost,
   ExceptionFilter as NestExceptionFilter,
 } from '@nestjs/common';
@@ -6,6 +6,7 @@ import { Catch, HttpException, HttpStatus } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 type ErrorBody = {
+  success: false;
   statusCode: number;
   error: string;
   message: string | string[];
@@ -55,6 +56,7 @@ export class HttpExceptionFilter implements NestExceptionFilter {
     }
 
     const payload: ErrorBody = {
+      success: false,
       statusCode: status,
       error: statusLabel(status),
       message,

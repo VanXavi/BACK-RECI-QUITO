@@ -1,6 +1,6 @@
-﻿import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { PasswordHasher } from '@nestjs/authentication';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema/index.js';
@@ -13,10 +13,7 @@ function loadEnvFile(): void {
   }
 }
 
-function hashPassword(password: string): string {
-  // Temporary dev seed hash. Real auth (Argon2/Bcrypt) is implemented in Phase 2.
-  return createHash('sha256').update(password).digest('hex');
-}
+const hasher = new PasswordHasher();
 
 const stationSeeds: (typeof recyclingStations.$inferInsert)[] = [
   { code: 'ST-001', name: 'Estación El Labrador', zone: 'NORTE', address: 'Intermodal Metro / Parque Bicentenario Sur', latitude: '-0.1589200', longitude: '-78.4856100', status: 'ONLINE', fillPercentage: 25, acceptedMaterials: ['PET', 'ALUMINUM', 'CARDBOARD'], schedule: '06:00-22:00' },
@@ -41,7 +38,7 @@ const stationSeeds: (typeof recyclingStations.$inferInsert)[] = [
 
 const rewardSeeds: (typeof rewards.$inferInsert)[] = [
   { brand: 'Metro de Quito', title: '1 Viaje en el Metro de Quito', subtitle: 'Pase QR válido en las 15 estaciones (Quitumbe a El Labrador).', category: 'transporte', pointsCost: 80, originalPrice: '0.45', redemptionType: 'QR_TICKET', imageUrl: null, logoUrl: null, terms: 'Válido en las 15 estaciones del Metro de Quito. Sujeto a disponibilidad operativa.', isActive: true },
-  { brand: 'Kobe Sushi & Rolls', title: 'Descuento en Combo 50 Bocados Sushi', subtitle: '50% OFF: antes $24.00, paga $12.00. Válido en KOBE Quito.', category: 'comida', pointsCost: 150, originalPrice: '24.00', redemptionType: 'COUPON_CODE', imageUrl: null, logoUrl: null, terms: '50% de descuento. Aplica en KOBE Quito. No acumulable con otras promociones.', isActive: true },
+  { brand: 'Kobe Sushi & Rolls', title: 'Descuento en Combo 50 Bocados Sushi', subtitle: '50% OFF: antes $24.00, paga $12.00. Válido en KOBE Quito.', category: 'comida', pointsCost: 150, originalPrice: '24.00', promoPrice: '12.00', redemptionType: 'COUPON_CODE', imageUrl: null, logoUrl: null, terms: '50% de descuento. Aplica en KOBE Quito. No acumulable con otras promociones.', isActive: true },
   { brand: 'KFC Ecuador', title: 'Combo KFC (2 Presas + Papas + Sundae + Pepsi)', subtitle: 'Cupón canjeable en locales KFC Quito participantes.', category: 'comida', pointsCost: 300, originalPrice: '7.99', redemptionType: 'COUPON_CODE', imageUrl: null, logoUrl: null, terms: 'Canjeable en locales KFC Quito participantes. Sujeto a stock.', isActive: true },
   { brand: 'Multicines', title: 'Entrada 2D + Canguil Mediano', subtitle: 'Válido lunes a jueves en Multicines Quito (CCI, Recreo, Condado, Scala).', category: 'cine', pointsCost: 220, originalPrice: '9.50', redemptionType: 'COUPON_CODE', imageUrl: null, logoUrl: null, terms: 'Válido lunes a jueves en Multicines Quito (CCI, Recreo, Condado, Scala).', isActive: true },
 ];
@@ -68,8 +65,8 @@ async function main(): Promise<void> {
     .values({
       name: 'Iván',
       email: 'ivan@reciquito.ec',
-      password: hashPassword('ReciQuito123!'),
-      sector: 'CENTRO',
+      password: await hasher.hash('ReciQuito123!'),
+      sector: 'Sector Yavirac · Quito',
       pointsBalance: 240,
       totalKgRecovered: '0.00',
       totalContainersDiverted: 0,
