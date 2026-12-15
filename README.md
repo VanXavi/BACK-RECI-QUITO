@@ -26,7 +26,9 @@ NestJS 12 · Fastify · TypeScript ESM · PostgreSQL + Drizzle · `@nestjs/authe
 | [`dashboard`](./src/modules/dashboard/README.md) | ✅ | Resumen de Inicio y estado pluvial |
 | [`weather`](./src/modules/weather/README.md) | ✅ | Clima por sector y regla del bono por lluvia |
 | [`health`](./src/modules/health/README.md) | ✅ | Sondas `/health` y `/ready` |
-| [`admin`](./src/modules/admin/README.md) | ✅ | Base de roles: `is_admin`, administradores desde `.env`, `AdminGuard`, `GET /admin/me` |
+| [`admin`](./src/modules/admin/README.md) | ✅ | Roles y API del panel: `is_admin`, administradores desde `.env`, `AdminGuard`, configuración, catálogo y consultas |
+| [`settings`](./src/modules/settings/README.md) | ✅ | Configuración editable: tarifas de PUNTOS, bono de lluvia, caducidad y reglas sector → zona |
+| [`admin/`](./admin/README.md) | ✅ | Panel React (Vite + shadcn + TanStack Query), servido en `/admin` |
 | [`maintenance`](./src/modules/maintenance/README.md) | ✅ | Tareas periódicas en el proceso (caducidad de canjes, limpieza) |
 
 Avance detallado en [ROADMAP.md](./ROADMAP.md) y [STATUS.md](./STATUS.md).

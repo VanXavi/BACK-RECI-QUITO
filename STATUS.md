@@ -89,4 +89,12 @@ El proyecto está en fase de arranque. Existe la base de NestJS 12 con TypeScrip
 
 - `users.is_admin` (`null` por defecto, migración 0005). Los administradores salen de `ADMIN_EMAILS` + `ADMIN_PASSWORD` (común, ≥12) y se sincronizan al arrancar: alta/promoción, contraseña restablecida si difiere y baja (sin borrar la cuenta) si el correo se quita.
 - Módulo `admin`: `AdminGuard`, `GET /admin/me`; `is_admin` en login/registro y `GET /user/profile`. Nada permite fijar el rol por la API.
-- Pendiente: panel React y endpoints de configuración (zonas, pesos).
+
+
+## Actualización — Panel de administración
+
+- **Configuración editable** (`modules/settings`, migraciones 0006 y 0007 con los valores históricos): tarifas por material, multiplicador de lluvia, caducidad de canjes y reglas sector→zona. Las entregas, el clima y los canjes la leen de Postgres (caché en memoria que se invalida al escribir).
+- **API `/api/v1/admin/*`** (18 operaciones): parámetros, zonas con vista previa, estaciones, recompensas, métricas, usuarios, canjes y auditoría (`admin_audit_log`). Todo bajo `AdminGuard`, con límites de validación y auditoría transaccional.
+- **Panel** `admin/` (React 19, Vite, TanStack Query, axios, zustand, shadcn, Tailwind 4), servido en `/admin` por Fastify; `Dockerfile` y CI lo construyen y prueban (57 pruebas del panel).
+- Pendiente: probar la UI en un navegador real (solo se verificó por pruebas automáticas y llamadas HTTP), gráficas históricas, edición de usuarios.
+

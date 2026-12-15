@@ -81,7 +81,7 @@ Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 - [x] Preparar configuraciÃ³n de producciÃ³n (envs, migraciones, arranque `0.0.0.0`).
 - [ ] (Opcional) Integrar NestJS Observe para trazas/mÃ©tricas/logs en producciÃ³n.
 
-**Notas (instancia única + solo PostgreSQL, sin Redis):** CI en `.github/workflows/ci.yml`; `Dockerfile` + `docker-compose.yml` + `docs/DEPLOY.md`; migraciones al arrancar (`core/database/migrate.ts`); `/health` y `/ready`; cierre ordenado y `TRUST_PROXY`; jobs en proceso (`maintenance`), caché en memoria (`core/cache`), caducidad de canjes a 30 días e `Idempotency-Key` en `POST /redemptions`. **Panel admin:** base de roles lista (`is_admin`, `ADMIN_EMAILS`/`ADMIN_PASSWORD`, `AdminGuard`, `GET /admin/me`); pendientes el panel React y los endpoints de zonas/pesos. Pendiente: e2e del recorrido completo registro→entrega→canje→validación y, opcional, NestJS Observe.
+**Notas (instancia única + solo PostgreSQL, sin Redis):** CI en `.github/workflows/ci.yml`; `Dockerfile` + `docker-compose.yml` + `docs/DEPLOY.md`; migraciones al arrancar (`core/database/migrate.ts`); `/health` y `/ready`; cierre ordenado y `TRUST_PROXY`; jobs en proceso (`maintenance`), caché en memoria (`core/cache`), caducidad de canjes a 30 días e `Idempotency-Key` en `POST /redemptions`. **Panel admin:** hecho. Roles (`is_admin`, `ADMIN_EMAILS`/`ADMIN_PASSWORD`), configuración editable (`settings`), API `/admin/*` auditada y panel React en `admin/` servido en `/admin`. Pendiente: e2e del recorrido completo registro→entrega→canje→validación y, opcional, NestJS Observe.
 
 ## Hitos de aceptaciÃ³n
 

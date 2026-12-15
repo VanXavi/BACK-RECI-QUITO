@@ -69,6 +69,12 @@ Fuente de verdad funcional: `Backend_Especificaciones.md` (el documento original
 - Canje con `Idempotency-Key` opcional; cupones/QR caducan a `REDEMPTION_TTL_DAYS` (30) sin devolver PUNTOS.
 - `/health` y `/ready` fuera de `/api/v1` y sin envelope. Despliegue: `Dockerfile`, `docker-compose.yml`, `docs/DEPLOY.md`; migraciones al arrancar con `core/database/migrate.ts`.
 
+### Panel de administración y configuración editable
+- El panel React vive en `admin/` (paquete propio) y el backend lo sirve en `/admin` (`core/http/admin-ui.ts`). Detalles y reglas en `admin/README.md`.
+- Valores de negocio **editables** (tarifas de PUNTOS, multiplicador de lluvia, caducidad, reglas sector→zona) están en Postgres y se leen con `SettingsService` (caché en memoria que se invalida al escribir); no vuelvas a fijarlos en el código. Los defaults del código solo son respaldo y semilla.
+- Toda mutación de `/admin/*` va en transacción, **audita** con `recordAudit` (`core/database/audit.ts`) e invalida la caché que toque. Las rutas `/admin/*` llevan `AdminGuard` en el controlador.
+- En respuestas, **no uses claves de enum como claves de objeto** (`{ PET: … }`): el envelope las pasa a minúsculas. Usa listas (`[{ material: 'PET', … }]`).
+
 ### Estructura del código
 - `src/modules/<dominio>/` = **negocio**. Subcarpetas por rol: `controllers/`, `services/`, `repositories/`, `schemas/` (Zod), `providers/`, `stores/`, `utils/`; el `*.module.ts` en la raíz del módulo. Solo se crean las carpetas que se usan.
 - `src/core/` = **configuración general y transversal**: `config/` (env), `database/` (módulo, esquema, migraciones, seed), `common/` (filtros, interceptores, guards), `docs/`. Los módulos de negocio pueden importar de `core/`, nunca al revés.
@@ -81,6 +87,7 @@ Fuente de verdad funcional: `Backend_Especificaciones.md` (el documento original
   - **Integración** (`bun run test:integration`): `test/integration/*.int-spec.ts`. Repositorios, stores y servicios contra **SQL real** con PGlite (PostgreSQL en memoria) y las migraciones reales (`test/helpers/test-db.ts`). Aquí van constraints, transacciones y concurrencia.
   - **E2E** (`bun run test:e2e`): `test/e2e/*.e2e-spec.ts`. App completa por HTTP con `createTestApp()` (BD real en memoria). El rate limit está desactivado por defecto; se prueba aparte con `{ throttle: true }`.
   - `bun run test:all` ejecuta las tres. No se necesita Postgres externo.
+  - Panel: `bun run admin:test` (Vitest + Testing Library + MSW) y `bun run admin:build`; CI las ejecuta en el job `admin`.
 - Las variables de entorno de test están en `test/helpers/setup-env.ts` (deben existir antes de importar `AppModule`).
 - Vitest con `vi.fn()`. Estilo de commits: Conventional Commits en español (`feat:`, `fix:`, `docs:`, `test:`).
 
