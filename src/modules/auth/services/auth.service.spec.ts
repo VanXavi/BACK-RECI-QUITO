@@ -8,7 +8,7 @@ const hasher = new PasswordHasher({ logN: 10 });
 function makeUser(password: string): UserRow {
   return {
     id: 1, name: 'Ana', email: 'ana@mail.com', password, sector: null, pointsBalance: 0,
-    totalKgRecovered: '0.00', totalContainersDiverted: 0, avatarUrl: null,
+    totalKgRecovered: '0.00', totalContainersDiverted: 0, avatarUrl: null, isAdmin: null,
     createdAt: new Date(), updatedAt: new Date(),
   };
 }

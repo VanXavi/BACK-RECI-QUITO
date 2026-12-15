@@ -3,7 +3,7 @@ import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import type { LoginInput, RegisterInput } from '../schemas/auth.schemas.js';
 import { UsersRepository, type UserRow } from '../repositories/users.repository.js';
 
-export type PublicUser = Pick<UserRow, 'id' | 'name' | 'email' | 'sector' | 'pointsBalance'>;
+export type PublicUser = Pick<UserRow, 'id' | 'name' | 'email' | 'sector' | 'pointsBalance'> & { isAdmin: boolean };
 
 export function toPublicUser(user: UserRow): PublicUser {
   return {
@@ -12,6 +12,7 @@ export function toPublicUser(user: UserRow): PublicUser {
     email: user.email,
     sector: user.sector,
     pointsBalance: user.pointsBalance,
+    isAdmin: user.isAdmin === true,
   };
 }
 

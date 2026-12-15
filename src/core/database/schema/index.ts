@@ -38,6 +38,8 @@ export const users = pgTable('users', {
   totalKgRecovered: numeric('total_kg_recovered', { precision: 8, scale: 2 }).notNull().default('0.00'),
   totalContainersDiverted: integer('total_containers_diverted').notNull().default(0),
   avatarUrl: text('avatar_url'),
+  /** `true` para administradores; `null` (nunca `false`) para el resto. Se gestiona solo desde `ADMIN_EMAILS`. */
+  isAdmin: boolean('is_admin'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

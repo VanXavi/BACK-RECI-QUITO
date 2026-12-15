@@ -6,7 +6,7 @@ import {
 import { updateProfileSchema } from './schemas/user.schemas.js';
 
 const profile = {
-  id: 1, name: 'Iván', email: 'ivan@reciquito.ec', sector: 'Sector Yavirac · Quito', avatar_url: null,
+  id: 1, name: 'Iván', email: 'ivan@reciquito.ec', sector: 'Sector Yavirac · Quito', avatar_url: null, is_admin: false,
   points_balance: 240, total_kg_recovered: 52.5, total_containers_diverted: 1840,
   level: { name: 'Árbol', min: 50, next_at: 150 },
   active_coupons_count: 1,

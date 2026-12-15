@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './core/config/env.js';
 import { ResponseEnvelopeInterceptor } from './core/common/interceptors/response-envelope.interceptor.js';
+import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CacheModule } from './core/cache/cache.module.js';
 import { DatabaseModule } from './core/database/database.module.js';
@@ -27,6 +28,7 @@ import { UserModule } from './modules/user/user.module.js';
     DatabaseModule,
     CacheModule,
     AuthModule,
+    AdminModule,
     UserModule,
     RecyclingModule,
     RewardsModule,

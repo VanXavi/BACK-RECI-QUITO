@@ -5,7 +5,7 @@ import { UserService } from './user.service.js';
 const hasher = new PasswordHasher({ logN: 10 });
 const baseUser = (password: string) => ({
   id: 1, name: 'Ana', email: 'a@b.co', password, sector: null, pointsBalance: 10,
-  totalKgRecovered: '12.50', totalContainersDiverted: 3, avatarUrl: null, createdAt: new Date(), updatedAt: new Date(),
+  totalKgRecovered: '12.50', totalContainersDiverted: 3, avatarUrl: null, isAdmin: null, createdAt: new Date(), updatedAt: new Date(),
 });
 
 function setup(updateResult: unknown = baseUser('h')) {

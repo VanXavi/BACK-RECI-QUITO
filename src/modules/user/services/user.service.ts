@@ -49,6 +49,7 @@ export class UserService {
       email: user.email,
       sector: user.sector,
       avatarUrl: user.avatarUrl,
+      isAdmin: user.isAdmin === true,
       pointsBalance: user.pointsBalance,
       totalKgRecovered: totalKg,
       totalContainersDiverted: user.totalContainersDiverted,

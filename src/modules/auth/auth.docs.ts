@@ -5,7 +5,7 @@ import {
 } from '../../core/docs/openapi.helpers.js';
 import { loginSchema, logoutSchema, refreshSchema, registerSchema } from './schemas/auth.schemas.js';
 
-const user = { id: 1, name: 'Iván', email: 'ivan@reciquito.ec', sector: 'Sector Yavirac · Quito', points_balance: 0 };
+const user = { id: 1, name: 'Iván', email: 'ivan@reciquito.ec', sector: 'Sector Yavirac · Quito', points_balance: 0, is_admin: false };
 const session = {
   access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiaXNzIjoicmVjaXF1aXRvLWFwaSJ9.s1gn4tur3',
   token_type: 'Bearer',
