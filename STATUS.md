@@ -69,3 +69,9 @@ El proyecto está en fase de arranque. Existe la base de NestJS 12 con TypeScrip
 - `RedemptionsModule`: `POST /redemptions` (transaccional con `FOR UPDATE`, QR firmado o cupón de 10 caracteres), `GET /redemptions`, `GET /redemptions/:id`, `PATCH /redemptions/:id/mark-used` (atómico, 409 al reusar; dueño o validador con `X-Validator-Key`).
 - Migración `0003` (`rewards.locations`). Tests de concurrencia: doble canje, saldo insuficiente, escaneos simultáneos.
 - Próximo: Fase 5 (dashboard y bono pluvial real).
+
+## Actualización — Fase 5 completada (Dashboard e impacto pluvial)
+
+- `DashboardModule`: `GET /dashboard/summary` (saldo, impacto, nivel, meta dinámica, recompensas rápidas, últimas entregas) y `GET /dashboard/pluvial-status`.
+- `WeatherModule`: regla del bono por lluvia (+10 % con llovizna/lluvia/tormenta) con fuente de clima intercambiable (hoy simulada). Las entregas ya no dependen de un interruptor global sino del clima del sector del usuario.
+- Próximo: Fase 6 (documentación, calidad y despliegue).

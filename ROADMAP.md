@@ -62,13 +62,15 @@ Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 
 **Notas:** `rewards.locations` (jsonb, migración `0003`) alimenta «locales válidos». Saldo insuficiente = 422. `mark-used` acepta Bearer del dueño o `X-Validator-Key` (`VALIDATOR_API_KEY`, solo en esa ruta). Los canjes no caducan por defecto (`expires_at` nulo).
 
-## Fase 5 â€” Dashboard e impacto pluvial
+## Fase 5 — Dashboard e impacto pluvial (completada)
 
-- [ ] Implementar `DashboardModule`.
-- [ ] `GET /api/v1/dashboard/summary` (saldo, kg, envases, meta, recompensas rÃ¡pidas, Ãºltimas entregas).
-- [ ] `GET /api/v1/dashboard/pluvial-status` (clima sector, `rain_bonus_active`, multiplicador 1.10x, mensaje).
-- [ ] Definir fuente/regla de clima (mock inicial o proveedor externo) y encapsular en servicio.
-- [ ] Pruebas de agregaciones y reglas de bono por lluvia.
+- [x] Implementar `DashboardModule`.
+- [x] `GET /api/v1/dashboard/summary` (saldo, kg, envases, meta, recompensas rÃ¡pidas, Ãºltimas entregas).
+- [x] `GET /api/v1/dashboard/pluvial-status` (clima sector, `rain_bonus_active`, multiplicador 1.10x, mensaje).
+- [x] Definir fuente/regla de clima (mock inicial o proveedor externo) y encapsular en servicio.
+- [x] Pruebas de agregaciones y reglas de bono por lluvia.
+
+**Notas:** la regla del bono vive en el módulo `weather` (`WeatherService`) y la usan tanto el dashboard como las entregas. Clima simulado determinista por zona/hora (`WeatherProvider` intercambiable; `WEATHER_MOCK_CONDITION` lo fija). `RAIN_BONUS_ACTIVE` ahora **fuerza** el bono.
 
 ## Fase 6 â€” DocumentaciÃ³n, calidad y despliegue
 

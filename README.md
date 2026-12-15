@@ -21,7 +21,8 @@ NestJS 12 · Fastify · TypeScript ESM · PostgreSQL + Drizzle · `@nestjs/authe
 | [`recycling`](./src/modules/recycling/README.md) | ✅ | Puntos verdes y entregas |
 | [`rewards`](./src/modules/rewards/README.md) | ✅ | Catálogo de recompensas |
 | [`redemptions`](./src/modules/redemptions/README.md) | ✅ | Canjes, QR/cupones, validación de uso |
-| `dashboard` | Fase 5 | Resumen y bono por lluvia |
+| [`dashboard`](./src/modules/dashboard/README.md) | ✅ | Resumen de Inicio y estado pluvial |
+| [`weather`](./src/modules/weather/README.md) | ✅ | Clima por sector y regla del bono por lluvia |
 
 Avance detallado en [ROADMAP.md](./ROADMAP.md) y [STATUS.md](./STATUS.md).
 
