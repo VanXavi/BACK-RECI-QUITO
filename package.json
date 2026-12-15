@@ -27,12 +27,17 @@
     "db:push": "drizzle-kit push --config=drizzle.config.ts",
     "db:migrate:run": "bun src/core/database/migrate.ts",
     "db:seed": "bun src/core/database/seed.ts",
+    "admin:install": "cd admin && bun install --frozen-lockfile",
+    "admin:dev": "cd admin && bun run dev",
+    "admin:build": "cd admin && bun run build",
+    "admin:test": "cd admin && bun run test",
     "dev:station-token": "bun src/modules/recycling/utils/issue-token.cli.ts"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.2",
     "@fastify/helmet": "^13.2.1",
     "@fastify/multipart": "^10.1.10",
+    "@fastify/static": "^11.0.0",
     "@nestjs/authentication": "^1.0.0",
     "@nestjs/cache-manager": "^12.0.5",
     "@nestjs/common": "^12.0.1",

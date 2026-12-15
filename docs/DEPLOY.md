@@ -29,6 +29,8 @@ Las de `.env.example`. Obligatorias: `DATABASE_URL`, `AUTH_SECRET` (≥ 32 carac
 | `LOG_LEVEL` / `LOG_FORMAT` | Por defecto `log` y JSON en producción. |
 | `REDEMPTION_TTL_DAYS` | Caducidad de cupones/QR (30). |
 | `ADMIN_EMAILS` / `ADMIN_PASSWORD` | Administradores del panel: correos separados por comas y una contraseña común (≥ 12). Se crean/promueven al arrancar y los correos que quites pierden el rol. Usa una contraseña propia y no la subas al repositorio. |
+| `SEED_ON_START` / `SEED_DEMO_USER` | El contenedor siembra estaciones y recompensas si faltan (nunca pisa ediciones). `SEED_ON_START=false` lo omite; el usuario demo no se crea en producción salvo `SEED_DEMO_USER=true`. |
+| `ADMIN_UI_ENABLED` / `ADMIN_UI_DIR` | El panel (`/admin`) lo construye el `Dockerfile` (`admin/dist`). `false` lo desactiva. |
 | `DB_POOL_MAX` | Conexiones máximas a Postgres (10). |
 
 ## Copias de seguridad

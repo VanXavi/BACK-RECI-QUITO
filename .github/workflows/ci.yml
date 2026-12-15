@@ -16,9 +16,22 @@ jobs:
       - run: bun run build
       # Unitarias + integración (PGlite) + e2e: no necesitan Postgres externo.
       - run: bun run test:all
+  admin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx tsc --noEmit
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build
   docker:
     runs-on: ubuntu-latest
-    needs: verify
+    needs: [verify, admin]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t reciquito-api .
