@@ -14,6 +14,9 @@ const envSchema = z.object({
     .default('false')
     .transform((v) => v === 'true'),
   VALIDATOR_API_KEY: z.string().min(16, 'VALIDATOR_API_KEY must be at least 16 characters').optional(),
+  WEATHER_MOCK_CONDITION: z.enum(['CLEAR', 'CLOUDY', 'LIGHT_RAIN', 'RAIN', 'STORM']).optional(),
+  LOG_LEVEL: z.enum(['error', 'warn', 'log', 'debug', 'verbose']).optional(),
+  LOG_FORMAT: z.enum(['json', 'pretty']).optional(),
   DOCS_PUBLIC: z
     .enum(['true', 'false'])
     .default('false')
