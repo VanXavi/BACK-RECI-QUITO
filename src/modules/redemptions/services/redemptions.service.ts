@@ -10,6 +10,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { getEnv } from '../../../core/config/env.js';
+import { SettingsService } from '../../settings/services/settings.service.js';
 import * as schema from '../../../core/database/schema/index.js';
 import { idempotencyKeys, pointTransactions, redemptions, rewards, users } from '../../../core/database/schema/index.js';
 import type { UserRow } from '../../auth/repositories/users.repository.js';
@@ -55,6 +56,7 @@ export class RedemptionsService {
   constructor(
     @InjectDrizzle() private readonly db: Db,
     private readonly repo: RedemptionsRepository,
+    private readonly settings: SettingsService,
   ) {}
 
   /**
@@ -63,9 +65,10 @@ export class RedemptionsService {
    * La misma recompensa puede canjearse N veces mientras alcance el saldo.
    */
   async redeem(user: UserRow, rewardId: number, idempotencyKey?: string): Promise<RedeemResult> {
+    const ttlDays = await this.settings.getRedemptionTtlDays();
     for (let attempt = 1; ; attempt++) {
       try {
-        return await this.redeemOnce(user, rewardId, idempotencyKey);
+        return await this.redeemOnce(user, rewardId, ttlDays, idempotencyKey);
       } catch (error) {
         // Colisión (astronómicamente rara) del código alfanumérico con otro usuario: reintentar con otro.
         if (uniqueViolation(error) && attempt < MAX_ATTEMPTS) continue;
@@ -74,7 +77,7 @@ export class RedemptionsService {
     }
   }
 
-  private async redeemOnce(user: UserRow, rewardId: number, idempotencyKey?: string): Promise<RedeemResult> {
+  private async redeemOnce(user: UserRow, rewardId: number, ttlDays: number, idempotencyKey?: string): Promise<RedeemResult> {
     const secret = getEnv().AUTH_SECRET;
     const requestHash = createHash('sha256').update(`redeem:${rewardId}`).digest('hex');
     return this.db.transaction(async (tx) => {
@@ -118,7 +121,7 @@ export class RedemptionsService {
         .insert(redemptions)
         .values({
           userId: user.id, rewardId, uniqueUuid, couponCode, qrSignature: 'pending', pointsSpent: reward.pointsCost,
-          expiresAt: new Date(Date.now() + getEnv().REDEMPTION_TTL_DAYS * 86_400_000),
+          expiresAt: new Date(Date.now() + ttlDays * 86_400_000),
         })
         .returning();
       const id = row!.id;

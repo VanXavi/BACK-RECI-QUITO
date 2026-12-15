@@ -15,9 +15,20 @@ export const POINTS_PER_KG: Record<Material, number> = {
   CARDBOARD: 4,
 };
 
+/** Tarifa vigente de un material: PUNTOS por kg y peso de un envase. Editable desde el panel (`material_rates`). */
+export type MaterialRate = { pointsPerKg: number; unitWeightKg: number };
+export type MaterialRates = Record<Material, MaterialRate>;
+
+/** Valores por defecto (los de arriba): semilla de la migración y respaldo si falta alguna fila. */
+export const DEFAULT_RATES: MaterialRates = {
+  PET: { pointsPerKg: POINTS_PER_KG.PET, unitWeightKg: UNIT_WEIGHT_KG.PET },
+  ALUMINUM: { pointsPerKg: POINTS_PER_KG.ALUMINUM, unitWeightKg: UNIT_WEIGHT_KG.ALUMINUM },
+  CARDBOARD: { pointsPerKg: POINTS_PER_KG.CARDBOARD, unitWeightKg: UNIT_WEIGHT_KG.CARDBOARD },
+};
+
 /** Envases desviados = peso / peso unitario (redondeo hacia abajo, tolerante a error de coma flotante). */
-export function containersFor(material: Material, weightKg: number): number {
-  return Math.floor(weightKg / UNIT_WEIGHT_KG[material] + 1e-9);
+export function containersFor(material: Material, weightKg: number, rates: MaterialRates = DEFAULT_RATES): number {
+  return Math.floor(weightKg / rates[material].unitWeightKg + 1e-9);
 }
 
 export function round2(value: number): number {
@@ -37,13 +48,17 @@ export type DeliveryCalculation = {
 };
 
 /** Cálculo puro de una entrega: envases, puntos base y bono por lluvia. */
-export function calculateDelivery(items: DeliveryInputItem[], rainMultiplier = 1): DeliveryCalculation {
+export function calculateDelivery(
+  items: DeliveryInputItem[],
+  rainMultiplier = 1,
+  rates: MaterialRates = DEFAULT_RATES,
+): DeliveryCalculation {
   const results = items.map((i) => ({
     material: i.material,
-    units: containersFor(i.material, i.weight_kg),
+    units: containersFor(i.material, i.weight_kg, rates),
     weightKg: round2(i.weight_kg),
   }));
-  const basePoints = Math.round(items.reduce((sum, i) => sum + i.weight_kg * POINTS_PER_KG[i.material], 0));
+  const basePoints = Math.round(items.reduce((sum, i) => sum + i.weight_kg * rates[i.material].pointsPerKg, 0));
   const total = Math.round(basePoints * rainMultiplier);
   return {
     items: results,

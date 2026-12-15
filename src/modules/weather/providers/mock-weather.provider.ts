@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { getEnv } from '../../../core/config/env.js';
-import type { Zone } from '../utils/sector.js';
+import type { Zone } from '../../settings/utils/sector-zone.js';
 import { WeatherProvider, type WeatherCondition, type WeatherReading } from './weather.provider.js';
 
 const BASE_TEMP: Record<Zone, number> = { NORTE: 14, CENTRO: 15, SUR: 14, VALLES: 19 };

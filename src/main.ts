@@ -7,6 +7,7 @@ import multipart from '@fastify/multipart';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './core/common/filters/http-exception.filter.js';
 import { getEnv } from './core/config/env.js';
+import { registerAdminUi } from './core/http/admin-ui.js';
 import { setupDocs } from './core/docs/setup-docs.js';
 import { createFastifyAdapter } from './core/http/fastify-adapter.js';
 import { buildLogger } from './core/logging/logger.config.js';
@@ -52,6 +53,8 @@ async function bootstrap(): Promise<void> {
       fileSize: 5 * 1024 * 1024,
     },
   });
+
+  if (env.ADMIN_UI_ENABLED) await registerAdminUi(app, env.ADMIN_UI_DIR);
 
   setupDocs(app, env);
 

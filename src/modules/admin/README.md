@@ -1,6 +1,6 @@
 # Módulo `admin`
 
-Base de roles para el panel de administración. Hoy: quién es administrador, cómo se crea y cómo se protegen las rutas. El panel React y los endpoints de zonas/pesos vendrán después.
+Roles y API del panel de administración: quién es administrador, cómo se crea, cómo se protegen las rutas y los endpoints de configuración, catálogo y consulta.
 
 ## Quién es administrador
 
@@ -34,6 +34,15 @@ El log solo lleva recuentos (`created`, `promoted`, `passwordsReset`, `demoted`)
 | Ruta | Descripción |
 | --- | --- |
 | `GET /admin/me` | Identidad del admin autenticado: `{ id, name, email, is_admin: true }`. El panel lo usa para comprobar el acceso. |
+| `GET/PUT /admin/settings/points` | Tarifas por material (lista `rates`), multiplicador de lluvia y caducidad. Ver `modules/settings`. |
+| `GET/POST /admin/sector-rules`, `PATCH/DELETE /admin/sector-rules/:id`, `POST /admin/sector-rules/preview` | Reglas sector → zona y prueba de un sector. |
+| `GET/POST /admin/stations`, `PATCH /admin/stations/:id` | Estaciones (sin DELETE; se pasan a `MAINTENANCE`). El `code` es inmutable. |
+| `GET/POST /admin/rewards`, `PATCH /admin/rewards/:id` | Catálogo completo, también las desactivadas. |
+| `GET /admin/metrics`, `/users`, `/users/:id`, `/redemptions` | Solo lectura; nunca devuelven contraseñas ni tokens. |
+| `GET /admin/audit-log` | Cambios hechos desde el panel (quién, cuándo, antes/después). |
+
+Todas son de administrador (`AdminGuard` en la clase), con límite propio de 300/min. Las mutaciones se auditan (`core/database/audit.ts`) en la misma transacción e invalidan las cachés de estaciones, catálogo y configuración.
+El panel React que las usa vive en [`admin/`](../../../admin/README.md) y se sirve en `/admin` (`core/http/admin-ui.ts`).
 
 `is_admin` también aparece en `user` de login/registro y en `GET /user/profile` (`false` para usuarios normales).
 
@@ -43,4 +52,4 @@ Una contraseña común a todos los administradores es práctica pero débil: no 
 
 ## Archivos
 
-`services/admin-provisioning.service.ts`, `guards/admin.guard.ts`, `controllers/admin.controller.ts`, `admin.docs.ts`, `admin.module.ts`.
+`services/admin-provisioning.service.ts`, `services/admin-catalog.service.ts`, `services/admin-query.service.ts`, `guards/admin.guard.ts`, `controllers/admin*.controller.ts`, `schemas/admin.schemas.ts`, `admin.docs.ts`, `admin.module.ts`.

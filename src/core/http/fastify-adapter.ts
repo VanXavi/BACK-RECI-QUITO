@@ -19,6 +19,6 @@ export function createFastifyAdapter(): FastifyAdapter {
       return id && SAFE_ID.test(id) ? id : randomUUID();
     },
   });
-  registerHttpLogging(adapter.getInstance());
+  registerHttpLogging(adapter.getInstance(), { adminHttp: getEnv().ADMIN_HTTP_LOG });
   return adapter;
 }

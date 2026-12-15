@@ -1,4 +1,4 @@
-import { calculateDelivery, containersFor, haversineKm, round2 } from './delivery-rules.js';
+import { calculateDelivery, containersFor, DEFAULT_RATES, haversineKm, round2, type MaterialRates } from './delivery-rules.js';
 
 describe('containersFor', () => {
   it('PET 25 g, aluminio 14 g, cartón 100 g', () => {
@@ -43,3 +43,22 @@ describe('haversineKm', () => {
     expect(haversineKm(-0.15892, -78.48561, -0.29184, -78.55392)).toBeGreaterThan(15);
   });
 });
+
+describe('custom rates (editables desde el panel)', () => {
+  const rates: MaterialRates = {
+    ...DEFAULT_RATES,
+    PET: { pointsPerKg: 20, unitWeightKg: 0.05 },
+  };
+  it('points per kg and unit weight come from the rates', () => {
+    const r = calculateDelivery([{ material: 'PET', weight_kg: 1 }], 1, rates);
+    expect(r).toMatchObject({ basePoints: 20, containersDiverted: 20, pointsEarned: 20 });
+  });
+  it('defaults reproduce the historic values', () => {
+    expect(calculateDelivery([{ material: 'PET', weight_kg: 1 }]).basePoints).toBe(12);
+    expect(containersFor('PET', 1, rates)).toBe(20);
+  });
+  it('rain multiplier applies over the custom base', () => {
+    expect(calculateDelivery([{ material: 'PET', weight_kg: 1 }], 1.5, rates)).toMatchObject({ basePoints: 20, pointsEarned: 30, rainBonusPoints: 10 });
+  });
+});
+

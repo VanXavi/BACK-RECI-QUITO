@@ -1,4 +1,4 @@
-import type { Zone } from '../utils/sector.js';
+import type { Zone } from '../../settings/utils/sector-zone.js';
 
 export type WeatherCondition = 'CLEAR' | 'CLOUDY' | 'LIGHT_RAIN' | 'RAIN' | 'STORM';
 

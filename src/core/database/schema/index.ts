@@ -219,6 +219,56 @@ export const idempotencyKeys = pgTable(
   ],
 );
 
+/** Tarifa por material, editable desde el panel. Los valores iniciales los siembra la migración. */
+export const materialRates = pgTable('material_rates', {
+  material: deliveryMaterialEnum('material').primaryKey(),
+  pointsPerKg: numeric('points_per_kg', { precision: 8, scale: 2 }).notNull(),
+  unitWeightKg: numeric('unit_weight_kg', { precision: 6, scale: 4 }).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Ajustes sueltos (clave → JSON): `rain_bonus_multiplier`, `redemption_ttl_days`. Sin fila se usan los valores por defecto. */
+export const appSettings = pgTable('app_settings', {
+  key: varchar('key', { length: 60 }).primaryKey(),
+  value: jsonb('value').$type<unknown>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Reglas sector → zona: la primera habilitada (por `position`) cuya palabra clave aparezca al inicio de una palabra del sector.
+ * Texto plano normalizado (minúsculas, sin acentos), nunca regex.
+ */
+export const sectorRules = pgTable(
+  'sector_rules',
+  {
+    id: serial('id').primaryKey(),
+    zone: stationZoneEnum('zone').notNull(),
+    keyword: varchar('keyword', { length: 80 }).notNull(),
+    position: integer('position').notNull(),
+    enabled: boolean('enabled').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('sector_rules_position_idx').on(table.position)],
+);
+
+/** Registro de cambios hechos desde el panel (quién, qué y valores antes/después). Solo inserts. */
+export const adminAuditLog = pgTable(
+  'admin_audit_log',
+  {
+    id: serial('id').primaryKey(),
+    adminId: integer('admin_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    action: varchar('action', { length: 40 }).notNull(),
+    entity: varchar('entity', { length: 40 }).notNull(),
+    entityId: varchar('entity_id', { length: 60 }),
+    before: jsonb('before').$type<unknown>(),
+    after: jsonb('after').$type<unknown>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('admin_audit_log_created_at_idx').on(table.createdAt)],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   deliveries: many(deliveries),
   redemptions: many(redemptions),

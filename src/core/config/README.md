@@ -19,5 +19,7 @@ Variables de entorno validadas con Zod en `env.ts` (`validateEnv`, `getEnv`, cac
 | `WEATHER_MOCK_CONDITION` | Opcional. Fija el clima simulado (`CLEAR`, `CLOUDY`, `LIGHT_RAIN`, `RAIN`, `STORM`). |
 | `OPENWEATHER_API_KEY` | Opcional. Activa el clima real de OpenWeather (con fallback al simulado). Secreto: solo en `.env`/entorno. |
 | `ADMIN_EMAILS` / `ADMIN_PASSWORD` | Opcionales. Correos (separados por comas) que son administradores y su contraseña común (≥12). Se sincronizan al arrancar: ver `modules/admin`. `ADMIN_PASSWORD` es obligatoria si hay correos. |
+| `ADMIN_HTTP_LOG` | Defecto `false`. Activa el logger `ADMIN-HTTP` para los estáticos del panel (`/admin`); no afecta a `/api/v1/admin`. |
+| `ADMIN_UI_ENABLED` / `ADMIN_UI_DIR` | Sirven el panel (`admin/dist`) en `/admin`. Defecto `true` y `admin/dist`; sin build no se registra. |
 | `VALIDATOR_API_KEY` | Opcional (≥16). Habilita la cabecera `X-Validator-Key` en `PATCH /redemptions/:id/mark-used`. |
 | `DOCS_PUBLIC` | `true` = docs abiertas; si no, exige `DOCS_USER` y `DOCS_PASSWORD`. |

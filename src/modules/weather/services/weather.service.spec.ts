@@ -1,6 +1,18 @@
 import { resetEnvCache } from '../../../core/config/env.js';
 import type { WeatherCondition } from '../providers/weather.provider.js';
-import { RAIN_BONUS_MULTIPLIER, WeatherService } from './weather.service.js';
+import type { SettingsService } from '../../settings/services/settings.service.js';
+import { matchZone, type SectorRule } from '../../settings/utils/sector-zone.js';
+import { WeatherService } from './weather.service.js';
+
+const rules: SectorRule[] = [
+  { id: 1, zone: 'VALLES', keyword: 'cumbay', position: 10, enabled: true },
+  { id: 2, zone: 'SUR', keyword: 'quitumbe', position: 20, enabled: true },
+  { id: 3, zone: 'CENTRO', keyword: 'yavirac', position: 30, enabled: true },
+];
+const fakeSettings = (multiplier = 1.1) => ({
+  resolveZone: async (sector: string | null) => matchZone(sector, rules),
+  getRainMultiplier: async () => multiplier,
+}) as unknown as SettingsService;
 
 describe('WeatherService (bono por lluvia)', () => {
   const original = { ...process.env };
@@ -11,11 +23,19 @@ describe('WeatherService (bono por lluvia)', () => {
     process.env.RAIN_BONUS_ACTIVE = String(forceBonus);
     resetEnvCache();
     const current = vi.fn().mockResolvedValue({ temperatureC: 13.2, condition, precipitationMm: 2, source: 'fake' });
-    return { current, service: new WeatherService({ current }) };
+    return { current, service: new WeatherService({ current }, fakeSettings()) };
   };
   afterEach(() => { process.env = { ...original }; resetEnvCache(); });
 
-  it('multiplier constant is 1.10', () => expect(RAIN_BONUS_MULTIPLIER).toBe(1.1));
+  it('uses the multiplier configured in settings', async () => {
+    process.env.DATABASE_URL = 'postgresql://x:y@localhost:5432/z';
+    process.env.AUTH_SECRET = '0123456789abcdef0123456789abcdef';
+    process.env.DOCS_PUBLIC = 'true';
+    resetEnvCache();
+    const current = vi.fn().mockResolvedValue({ temperatureC: 12, condition: 'RAIN', precipitationMm: 4, source: 'fake' });
+    const status = await new WeatherService({ current }, fakeSettings(1.25)).getPluvialStatus('Quitumbe');
+    expect(status).toMatchObject({ multiplier: 1.25, zone: 'SUR', rainBonusActive: true });
+  });
 
   it.each([['LIGHT_RAIN'], ['RAIN'], ['STORM']] as const)('%s activates the bonus', async (c) => {
     const { service } = setup(c);

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { getEnv } from '../../../core/config/env.js';
-import type { Zone } from '../utils/sector.js';
+import type { Zone } from '../../settings/utils/sector-zone.js';
 import { MockWeatherProvider } from './mock-weather.provider.js';
 import { WeatherProvider, type WeatherCondition, type WeatherReading } from './weather.provider.js';
 

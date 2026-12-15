@@ -18,6 +18,7 @@ import {
   users,
 } from '../../../core/database/schema/index.js';
 import type { UserRow } from '../../auth/repositories/users.repository.js';
+import { SettingsService } from '../../settings/services/settings.service.js';
 import { PluvialBonusProvider } from '../providers/pluvial-bonus.provider.js';
 import { DeliveriesRepository } from '../repositories/deliveries.repository.js';
 import type { CreateDeliveryInput, ListDeliveriesQuery } from '../schemas/recycling.schemas.js';
@@ -37,6 +38,7 @@ export class DeliveriesService {
     @InjectDrizzle() private readonly db: Db,
     private readonly repo: DeliveriesRepository,
     private readonly pluvial: PluvialBonusProvider,
+    private readonly settings: SettingsService,
   ) {}
 
   /**
@@ -63,7 +65,7 @@ export class DeliveriesService {
     }
 
     const multiplier = await this.pluvial.multiplierFor(user.sector);
-    const calc = calculateDelivery(input.items, multiplier);
+    const calc = calculateDelivery(input.items, multiplier, await this.settings.getMaterialRates());
 
     try {
       return await this.db.transaction(async (tx) => {

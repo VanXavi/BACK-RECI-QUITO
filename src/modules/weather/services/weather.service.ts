@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { getEnv } from '../../../core/config/env.js';
 import { WeatherProvider, type WeatherCondition } from '../providers/weather.provider.js';
-import { zoneForSector, type Zone } from '../utils/sector.js';
-
-/** Multiplicador de PUNTOS cuando el sector tiene lluvia (PRD 6.6). */
-export const RAIN_BONUS_MULTIPLIER = 1.1;
+import { SettingsService } from '../../settings/services/settings.service.js';
+import type { Zone } from '../../settings/utils/sector-zone.js';
 
 const RAINY: readonly WeatherCondition[] = ['LIGHT_RAIN', 'RAIN', 'STORM'];
 
@@ -40,13 +38,17 @@ export type PluvialStatus = {
  */
 @Injectable()
 export class WeatherService {
-  constructor(private readonly provider: WeatherProvider) {}
+  constructor(
+    private readonly provider: WeatherProvider,
+    private readonly settings: SettingsService,
+  ) {}
 
   async getPluvialStatus(sector: string | null | undefined, now: Date = new Date()): Promise<PluvialStatus> {
-    const zone = zoneForSector(sector);
+    const { zone } = await this.settings.resolveZone(sector);
     const reading = await this.provider.current(zone, now);
     const raining = RAINY.includes(reading.condition);
     const rainBonusActive = raining || getEnv().RAIN_BONUS_ACTIVE;
+    const bonusMultiplier = rainBonusActive ? await this.settings.getRainMultiplier() : 1;
     return {
       sector: sector ?? null,
       zone,
@@ -55,7 +57,7 @@ export class WeatherService {
       weatherLabel: LABELS[reading.condition],
       precipitationMm: reading.precipitationMm,
       rainBonusActive,
-      multiplier: rainBonusActive ? RAIN_BONUS_MULTIPLIER : 1,
+      multiplier: bonusMultiplier,
       message: raining || !rainBonusActive ? MESSAGES[reading.condition] : `${MESSAGES[reading.condition]} Hoy hay bono +10% de PUNTOS activado por la campaña.`,
       source: reading.source,
       updatedAt: now,

@@ -23,6 +23,7 @@ Cuerpos, cabeceras, tokens, contraseñas, emails ni la query string (puede traer
 | --- | --- | --- |
 | `LOG_LEVEL` | `error`, `warn`, `log`, `debug`, `verbose` | `debug` en dev, `log` en producción, `error` en test |
 | `LOG_FORMAT` | `json`, `pretty` | `json` en producción, `pretty` en dev |
+| `ADMIN_HTTP_LOG` | `true`, `false` | `false`. Registra las peticiones del panel (`/admin/*`: HTML y assets) con el contexto `ADMIN-HTTP`. Sin el flag no se registran; la API del panel (`/api/v1/admin/*`) siempre va por `HTTP` |
 
 En JSON cada línea es un objeto (apto para Loki, Datadog, CloudWatch…). En los tests el logger está apagado salvo que `createTestApp` reciba `{ logger }`.
 

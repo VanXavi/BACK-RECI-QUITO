@@ -40,7 +40,9 @@ async function main(): Promise<void> {
     await db.insert(rewards).values(rewardSeeds);
   }
 
-  await db
+  // El usuario demo tiene contraseña conocida: solo fuera de producción, salvo SEED_DEMO_USER=true.
+  const demoUser = process.env.SEED_DEMO_USER ? process.env.SEED_DEMO_USER === 'true' : process.env.NODE_ENV !== 'production';
+  if (demoUser) await db
     .insert(users)
     .values({
       name: 'Iván',
