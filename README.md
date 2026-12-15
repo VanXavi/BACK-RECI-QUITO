@@ -18,7 +18,7 @@ NestJS 12 · Fastify · TypeScript ESM · PostgreSQL + Drizzle · `@nestjs/authe
 | [`config`](./src/core/config/README.md) | ✅ | Variables de entorno |
 | [`database`](./src/core/database/README.md) | ✅ | Esquema, migraciones, seed |
 | [`docs`](./src/core/docs/README.md) | ✅ | Scalar + OpenAPI |
-| `recycling` | Fase 3 | Estaciones y entregas |
+| [`recycling`](./src/modules/recycling/README.md) | ✅ | Puntos verdes y entregas |
 | `rewards` / `redemptions` | Fase 4 | Catálogo y canjes |
 | `dashboard` | Fase 5 | Resumen y bono por lluvia |
 
@@ -37,6 +37,7 @@ src/
     user/
       controllers/  services/  schemas/  utils/
       user.module.ts
+    recycling/            # estaciones y entregas (ver su README)
   core/                   # CONFIGURACIÓN GENERAL y piezas transversales
     config/               # validación de env (Zod)
     database/             # módulo Drizzle, esquema, migraciones, seed

@@ -57,3 +57,8 @@ El proyecto está en fase de arranque. Existe la base de NestJS 12 con TypeScrip
 - Guard global de autenticación: rutas protegidas por defecto, `@Public()` para las abiertas.
 - Migración `0001` (tablas de refresh tokens). El seed ahora hashea con `PasswordHasher` (re-ejecutar `db:seed` en BD existentes; el hash SHA-256 anterior no sirve para login).
 - Tests: unitarios (auth service, schemas, nivel) y e2e con repositorio/BD simulados. Próximo: Fase 3 (puntos verdes y entregas).
+
+## Actualización — Fase 3 completada (Puntos verdes y entregas)
+
+- `RecyclingModule`: `GET /recycling/stations` (zona, distancia Haversine), `GET /recycling/stations/:id`, `POST /recycling/deliveries` (transaccional, token firmado de un solo uso, bono por lluvia vía `PluvialBonusProvider`) y `GET /recycling/deliveries` (paginado, filtro por material).
+- Tests: unitarias, integración (SQL real: concurrencia, rollback, ledger) y e2e. Próximo: Fase 4 (recompensas y canjes).

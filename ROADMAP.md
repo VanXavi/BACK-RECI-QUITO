@@ -34,16 +34,18 @@ Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 
 **Notas:** JWT access (15m) + refresh opaco persistido en Postgres (`refresh_tokens`, `revoked_refresh_families`); logout revoca la familia del refresh token. Se añadió `POST /auth/refresh`. `AUTH_SECRET` ahora exige ≥32 caracteres.
 
-## Fase 3 â€” Puntos verdes y entregas
+## Fase 3 — Puntos verdes y entregas (completada)
 
-- [ ] Implementar `RecyclingModule` (stations + deliveries).
-- [ ] `GET /api/v1/recycling/stations` (lista, filtros `zone`, `lat/lng`, distancia Haversine).
-- [ ] `GET /api/v1/recycling/stations/:id`.
-- [ ] `POST /api/v1/recycling/deliveries` (validar `qr_session_token`, calcular peso/envases/puntos, transacciÃ³n).
-- [ ] Registrar `delivery_items` y `point_transactions` (EARN_DELIVERY / EARN_RAIN_BONUS).
-- [ ] Actualizar acumulados del usuario (`points_balance`, `total_kg_recovered`, `total_containers_diverted`).
-- [ ] `GET /api/v1/recycling/deliveries` (historial paginado, filtro por material).
-- [ ] Pruebas de cÃ¡lculo pluvial y transaccionalidad.
+- [x] Implementar `RecyclingModule` (stations + deliveries).
+- [x] `GET /api/v1/recycling/stations` (lista, filtros `zone`, `lat/lng`, distancia Haversine).
+- [x] `GET /api/v1/recycling/stations/:id`.
+- [x] `POST /api/v1/recycling/deliveries` (validar `qr_session_token`, calcular peso/envases/puntos, transacciÃ³n).
+- [x] Registrar `delivery_items` y `point_transactions` (EARN_DELIVERY / EARN_RAIN_BONUS).
+- [x] Actualizar acumulados del usuario (`points_balance`, `total_kg_recovered`, `total_containers_diverted`).
+- [x] `GET /api/v1/recycling/deliveries` (historial paginado, filtro por material).
+- [x] Pruebas de cÃ¡lculo pluvial y transaccionalidad.
+
+**Notas:** `qr_session_token` = `RQ-DEP|{station_code}|{nonce}|{hmac_12}` (HMAC con `AUTH_SECRET`, un solo uso). Constantes de envases y PUNTOS por kg en `utils/delivery-rules.ts`. El bono por lluvia se obtiene vía `PluvialBonusProvider` (hoy `RAIN_BONUS_ACTIVE`; la Fase 5 lo conecta al clima).
 
 ## Fase 4 â€” Recompensas y canjes
 
