@@ -19,7 +19,8 @@ Canje de PUNTOS por QR y cupones **irrepetibles**, consulta de los canjes del us
 - **Concurrencia**: `db.transaction` + `SELECT ... FOR UPDATE` sobre el usuario. Pulsar «Canjear» varias veces seguidas nunca deja saldo negativo ni descuenta de más. Se asienta `SPEND_REDEMPTION` (negativo) en `point_transactions`.
 - **mark-used atómico**: `UPDATE ... WHERE status = 'ACTIVE'`; de varios escaneos simultáneos solo uno gana. El dueño solo marca los suyos.
 - **Validador**: `X-Validator-Key` (variable `VALIDATOR_API_KEY`, opcional, ≥16 caracteres) solo autentica `PATCH /redemptions/:id/mark-used`; en cualquier otra ruta es ignorada. Sin la variable, el validador está desactivado.
-- `expires_at` existe y se respeta (un canje vencido no se consume), pero hoy no se asigna: las recompensas no caducan por defecto.
+- **Caducidad**: cada canje recibe `expires_at = ahora + REDEMPTION_TTL_DAYS` (30 por defecto). Un canje vencido no se puede consumir (409 «expired at …»), deja de contarse como activo en el perfil y el catálogo, y los PUNTOS **no** se devuelven. Un job de mantenimiento lo marcará `EXPIRED`.
+- **Idempotencia**: cabecera opcional `Idempotency-Key` (8-64 caracteres) en `POST /redemptions`. Misma clave y misma recompensa → se devuelve el canje original sin gastar de nuevo; misma clave con otra recompensa → 422; clave mal formada → 422. La clave se guarda en Postgres (`idempotency_keys`) **en la misma transacción** del canje, por lo que un fallo no la consume y un reinicio no la pierde. Sin cabecera todo funciona como antes.
 
 ## Archivos
 

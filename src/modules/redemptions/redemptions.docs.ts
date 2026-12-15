@@ -32,8 +32,13 @@ export const RedemptionsDocs = {
         '- **`QR_TICKET`** (Metro de Quito): devuelve `qr_payload` = `RQ-METRO|{redemption_id}|{unique_uuid}|{hmac_12}` (UUID v4 + firma HMAC-SHA256); `coupon_code` es `null`.\n' +
         '- **`COUPON_CODE`** (KFC, Kobe, Multicines): devuelve `coupon_code` de 10 caracteres (8 letras + 2 números, sin `0`, `1`, `O`, `I`), único en base de datos; `qr_payload` es `null`.\n\n' +
         'Es **transaccional con bloqueo del usuario**: pulsar «Canjear» dos veces seguidas nunca gasta puntos inexistentes ni genera el mismo código. ' +
-        'También asienta `SPEND_REDEMPTION` (monto negativo) en el historial de PUNTOS.',
+        'También asienta `SPEND_REDEMPTION` (monto negativo) en el historial de PUNTOS.\n\n' +
+        '**Reintentos seguros:** envía la cabecera opcional `Idempotency-Key` (8-64 caracteres, p. ej. un UUID generado al pulsar el botón). ' +
+        'Si la red falla y la app reintenta con la misma clave, recibe **el mismo canje** sin gastar PUNTOS otra vez; la misma clave con otra recompensa responde 422. ' +
+        'Sin cabecera, cada llamada es un canje nuevo. Las claves se conservan 24 h.\n\n' +
+        'Cada canje **caduca a los 30 días** (`expires_at`; configurable): pasada la fecha ya no se puede validar y los PUNTOS no se devuelven.',
     }),
+    ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Clave de reintento (8-64 caracteres: letras, números, `.`, `_`, `-`).', example: '6f0c1f3e-52a1-4c7e-9a64-0b8f1b2d7a10' }),
     ApiZodBody(redeemSchema, { reward_id: 1 }),
     ApiOkEnvelope(201, 'Canje creado.', {
       redemption_id: 215, unique_uuid: redemption.unique_uuid, reward_title: '1 Viaje en el Metro de Quito',

@@ -195,6 +195,28 @@ export const revokedRefreshFamilies = pgTable('revoked_refresh_families', {
   revokedAt: timestamp('revoked_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Claves de idempotencia de `POST /redemptions` (cabecera `Idempotency-Key`). Viven en Postgres, no en memoria,
+ * para que un reintento tras un reinicio siga devolviendo la misma respuesta sin descontar PUNTOS dos veces.
+ */
+export const idempotencyKeys = pgTable(
+  'idempotency_keys',
+  {
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    key: varchar('key', { length: 64 }).notNull(),
+    requestHash: varchar('request_hash', { length: 64 }).notNull(),
+    statusCode: smallint('status_code').notNull(),
+    response: jsonb('response').$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('idempotency_keys_user_key_uq').on(table.userId, table.key),
+    index('idempotency_keys_created_at_idx').on(table.createdAt),
+  ],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   deliveries: many(deliveries),
   redemptions: many(redemptions),

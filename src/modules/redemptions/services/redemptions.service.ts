@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   ConflictException,
   Injectable,
@@ -11,7 +11,7 @@ import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { getEnv } from '../../../core/config/env.js';
 import * as schema from '../../../core/database/schema/index.js';
-import { pointTransactions, redemptions, rewards, users } from '../../../core/database/schema/index.js';
+import { idempotencyKeys, pointTransactions, redemptions, rewards, users } from '../../../core/database/schema/index.js';
 import type { UserRow } from '../../auth/repositories/users.repository.js';
 import type { ValidatorPrincipal } from '../providers/validator-key.provider.js';
 import { RedemptionsRepository, type RedemptionView } from '../repositories/redemptions.repository.js';
@@ -19,6 +19,11 @@ import type { ListRedemptionsQuery } from '../schemas/redemptions.schemas.js';
 import { buildQrPayload, couponSignature, generateCouponCode, qrSignature } from '../utils/codes.js';
 
 type Db = NodePgDatabase<typeof schema>;
+
+export type RedeemResult = {
+  redemptionId: number; uniqueUuid: string; rewardTitle: string; redemptionType: string;
+  qrPayload: string | null; couponCode: string | null; status: string; pointsSpent: number; newPointsBalance: number;
+};
 
 const uniqueViolation = (e: unknown) =>
   (e as { code?: string }).code === '23505' || (e as { cause?: { code?: string } }).cause?.code === '23505';
@@ -57,10 +62,10 @@ export class RedemptionsService {
    * el saldo nunca queda negativo, nunca se descuenta dos veces y cada petición genera su propio UUID y código.
    * La misma recompensa puede canjearse N veces mientras alcance el saldo.
    */
-  async redeem(user: UserRow, rewardId: number) {
+  async redeem(user: UserRow, rewardId: number, idempotencyKey?: string): Promise<RedeemResult> {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await this.redeemOnce(user, rewardId);
+        return await this.redeemOnce(user, rewardId, idempotencyKey);
       } catch (error) {
         // Colisión (astronómicamente rara) del código alfanumérico con otro usuario: reintentar con otro.
         if (uniqueViolation(error) && attempt < MAX_ATTEMPTS) continue;
@@ -69,11 +74,27 @@ export class RedemptionsService {
     }
   }
 
-  private async redeemOnce(user: UserRow, rewardId: number) {
+  private async redeemOnce(user: UserRow, rewardId: number, idempotencyKey?: string): Promise<RedeemResult> {
     const secret = getEnv().AUTH_SECRET;
+    const requestHash = createHash('sha256').update(`redeem:${rewardId}`).digest('hex');
     return this.db.transaction(async (tx) => {
       const [locked] = await tx.select().from(users).where(eq(users.id, user.id)).for('update');
       if (!locked) throw new NotFoundException('User not found');
+
+      // Con el usuario bloqueado, dos peticiones con la misma clave se serializan: la segunda ve la respuesta guardada.
+      if (idempotencyKey) {
+        const [saved] = await tx
+          .select()
+          .from(idempotencyKeys)
+          .where(and(eq(idempotencyKeys.userId, user.id), eq(idempotencyKeys.key, idempotencyKey)));
+        if (saved) {
+          if (saved.requestHash !== requestHash) {
+            throw new UnprocessableEntityException('Idempotency-Key was already used with a different request');
+          }
+          this.logger.log(`Redemption replayed key=${idempotencyKey} user=${user.id}`);
+          return saved.response as RedeemResult;
+        }
+      }
 
       const [reward] = await tx.select().from(rewards).where(and(eq(rewards.id, rewardId), eq(rewards.isActive, true)));
       if (!reward) throw new NotFoundException('Reward not found');
@@ -95,7 +116,10 @@ export class RedemptionsService {
       // El id real entra en la firma, por eso se inserta primero y se firma después (misma transacción).
       const [row] = await tx
         .insert(redemptions)
-        .values({ userId: user.id, rewardId, uniqueUuid, couponCode, qrSignature: 'pending', pointsSpent: reward.pointsCost })
+        .values({
+          userId: user.id, rewardId, uniqueUuid, couponCode, qrSignature: 'pending', pointsSpent: reward.pointsCost,
+          expiresAt: new Date(Date.now() + getEnv().REDEMPTION_TTL_DAYS * 86_400_000),
+        })
         .returning();
       const id = row!.id;
 
@@ -112,7 +136,7 @@ export class RedemptionsService {
       await tx.update(users).set({ pointsBalance: newBalance, updatedAt: new Date() }).where(eq(users.id, user.id));
 
       this.logger.log(`Redemption created id=${id} user=${user.id} reward=${rewardId} type=${reward.redemptionType} points=${reward.pointsCost}`);
-      return {
+      const result = {
         redemptionId: id,
         uniqueUuid,
         rewardTitle: reward.title,
@@ -123,6 +147,13 @@ export class RedemptionsService {
         pointsSpent: reward.pointsCost,
         newPointsBalance: newBalance,
       };
+      if (idempotencyKey) {
+        // Misma transacción que el canje: o se guardan ambos o ninguno.
+        await tx.insert(idempotencyKeys).values({
+          userId: user.id, key: idempotencyKey, requestHash, statusCode: 201, response: result,
+        });
+      }
+      return result;
     });
   }
 
@@ -163,7 +194,10 @@ export class RedemptionsService {
     if (!row) throw new NotFoundException('Redemption not found');
     if (updated.length === 0) {
       this.logger.warn(`Mark-used refused id=${id} status=${row.status} by=${ownerId ? `user=${ownerId}` : 'validator'}`);
-      const why = row.status === 'USED' ? `already used at ${row.usedAt?.toISOString()}` : `not active (${row.status})`;
+      const lapsed = row.status === 'ACTIVE' && row.expiresAt && row.expiresAt <= now;
+      const why = row.status === 'USED'
+        ? `already used at ${row.usedAt?.toISOString()}`
+        : lapsed ? `expired at ${row.expiresAt!.toISOString()}` : `not active (${row.status})`;
       throw new ConflictException(`Redemption ${why}`);
     }
     this.logger.log(`Redemption used id=${id} by=${ownerId ? `user=${ownerId}` : 'validator'}`);

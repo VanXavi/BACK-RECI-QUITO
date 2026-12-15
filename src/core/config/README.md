@@ -11,6 +11,10 @@ Variables de entorno validadas con Zod en `env.ts` (`validateEnv`, `getEnv`, cac
 | `CORS_ORIGIN` | `*` o lista separada por comas (Expo). |
 | `AUTH_SECRET` | Clave de firma JWT, ≥32 caracteres. |
 | `RAIN_BONUS_ACTIVE` | `true` **fuerza** el bono ×1.10 aunque no llueva (campañas/demos). Por defecto el bono sigue al clima del sector. |
+| `TRUST_PROXY` | `true` detrás de proxy/balanceador: el rate limit usa la IP real (`X-Forwarded-For`). Defecto `false`. |
+| `REDEMPTION_TTL_DAYS` | Días de vigencia de un cupón/QR desde el canje. Defecto 30. |
+| `JOBS_ENABLED` / `CACHE_ENABLED` | Apagan las tareas de mantenimiento / la caché en memoria (defecto `true`). |
+| `DB_POOL_MAX` | Conexiones máximas a Postgres. Defecto 10. |
 | `LOG_LEVEL` / `LOG_FORMAT` | Nivel (`error`…`verbose`) y formato (`json`/`pretty`) del logger. Ver `core/logging`. |
 | `WEATHER_MOCK_CONDITION` | Opcional. Fija el clima simulado (`CLEAR`, `CLOUDY`, `LIGHT_RAIN`, `RAIN`, `STORM`). |
 | `VALIDATOR_API_KEY` | Opcional (≥16). Habilita la cabecera `X-Validator-Key` en `PATCH /redemptions/:id/mark-used`. |

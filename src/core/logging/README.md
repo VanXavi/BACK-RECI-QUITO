@@ -5,6 +5,7 @@ Logging con el **logger de NestJS** (`ConsoleLogger`), sin dependencias extra.
 ## Qué registra
 
 - **Una línea por petición** (`http-logging.ts`, hooks de Fastify; cubren también 404, 401 y 429): `GET /api/v1/user/profile 200 12ms user=7 id=<request-id>`. 2xx/3xx → `log`, 4xx → `warn`, 5xx → `error`.
+- Las sondas `/health` y `/ready` solo se registran si fallan.
 - **Eventos de negocio** (`Logger` por servicio): registro, login fallido, logout, entrega creada, QR reutilizado o inválido, canje creado/usado/rechazado.
 - **Errores 500**: pila completa en el log (`HttpExceptionFilter`), nunca en la respuesta.
 

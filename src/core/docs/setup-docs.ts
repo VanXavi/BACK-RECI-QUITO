@@ -108,6 +108,7 @@ export function setupDocs(app: INestApplication, env: Env): void {
     .addTag('Recompensas', 'Catálogo de recompensas con saldo y cupones activos del usuario.')
     .addTag('Canjes', 'Canje de PUNTOS por QR y cupones irrepetibles, y su validación de uso.')
     .addTag('Inicio', 'Pantalla Inicio: resumen del usuario y estado pluvial con bono por lluvia.')
+    .addTag('Salud', 'Sondas para el orquestador: /health (liveness) y /ready (readiness con base de datos).')
     .build();
   const document = SwaggerModule.createDocument(app, config);
 

@@ -17,6 +17,11 @@ const envSchema = z.object({
   WEATHER_MOCK_CONDITION: z.enum(['CLEAR', 'CLOUDY', 'LIGHT_RAIN', 'RAIN', 'STORM']).optional(),
   LOG_LEVEL: z.enum(['error', 'warn', 'log', 'debug', 'verbose']).optional(),
   LOG_FORMAT: z.enum(['json', 'pretty']).optional(),
+  TRUST_PROXY: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  REDEMPTION_TTL_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
+  JOBS_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  CACHE_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DOCS_PUBLIC: z
     .enum(['true', 'false'])
     .default('false')

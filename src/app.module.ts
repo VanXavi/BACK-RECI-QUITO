@@ -5,10 +5,13 @@ import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './core/config/env.js';
 import { ResponseEnvelopeInterceptor } from './core/common/interceptors/response-envelope.interceptor.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { CacheModule } from './core/cache/cache.module.js';
 import { DatabaseModule } from './core/database/database.module.js';
 import { RecyclingModule } from './modules/recycling/recycling.module.js';
 import { RedemptionsModule } from './modules/redemptions/redemptions.module.js';
 import { RewardsModule } from './modules/rewards/rewards.module.js';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module.js';
+import { HealthModule } from './modules/health/health.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { WeatherModule } from './modules/weather/weather.module.js';
 import { UserModule } from './modules/user/user.module.js';
@@ -22,6 +25,7 @@ import { UserModule } from './modules/user/user.module.js';
     }),
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
     DatabaseModule,
+    CacheModule,
     AuthModule,
     UserModule,
     RecyclingModule,
@@ -29,6 +33,8 @@ import { UserModule } from './modules/user/user.module.js';
     RedemptionsModule,
     WeatherModule,
     DashboardModule,
+    HealthModule,
+    MaintenanceModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

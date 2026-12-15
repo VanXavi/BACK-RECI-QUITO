@@ -34,7 +34,10 @@ async function bootstrap(): Promise<void> {
     credentials: true,
   });
 
-  app.setGlobalPrefix('api/v1');
+  // SIGTERM/SIGINT → cierre ordenado: termina las peticiones en curso y cierra el pool de la BD.
+  app.enableShutdownHooks();
+
+  app.setGlobalPrefix('api/v1', { exclude: ['health', 'ready'] });
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
       errorHttpStatusCode: 422,

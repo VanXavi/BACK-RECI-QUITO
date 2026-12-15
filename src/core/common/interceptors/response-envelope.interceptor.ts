@@ -25,10 +25,15 @@ export function snakeCaseKeys(value: unknown): unknown {
   return value;
 }
 
+const PROBE_PATHS = /^\/(health|ready)(\?|$)/;
+
 /** Wraps every success body as `{ success: true, data }` with snake_case keys (API contract). */
 @Injectable()
 export class ResponseEnvelopeInterceptor implements NestInterceptor {
-  intercept(_context: ExecutionContext, next: CallHandler): Observable<unknown> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    // Las sondas de salud (/health, /ready) mantienen el formato estándar que esperan los orquestadores.
+    const url = context.switchToHttp().getRequest<{ url?: string }>()?.url ?? '';
+    if (PROBE_PATHS.test(url)) return next.handle();
     return next.handle().pipe(
       map((body) => (body === undefined ? body : { success: true, data: snakeCaseKeys(body) })),
     );

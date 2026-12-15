@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, or } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import * as schema from '../../../core/database/schema/index.js';
 import { redemptions, rewards } from '../../../core/database/schema/index.js';
@@ -39,7 +39,7 @@ export class UserService {
       })
       .from(redemptions)
       .innerJoin(rewards, eq(rewards.id, redemptions.rewardId))
-      .where(and(eq(redemptions.userId, user.id), eq(redemptions.status, 'ACTIVE')))
+      .where(and(eq(redemptions.userId, user.id), eq(redemptions.status, 'ACTIVE'), or(isNull(redemptions.expiresAt), gt(redemptions.expiresAt, new Date()))))
       .orderBy(desc(redemptions.createdAt));
 
     const totalKg = Number(user.totalKgRecovered);

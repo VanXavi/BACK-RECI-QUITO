@@ -1,6 +1,8 @@
 import { Logger } from '@nestjs/common';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
+const PROBES = /^\/(health|ready)(\?|$)/;
+
 export const REQUEST_ID_HEADER = 'x-request-id';
 
 type Caller = { id?: number; validator?: true } | undefined;
@@ -25,6 +27,8 @@ export function registerHttpLogging(fastify: FastifyInstance): void {
     done();
   });
   fastify.addHook('onResponse', (req: FastifyRequest, reply: FastifyReply, done) => {
+    // Las sondas llegan cada pocos segundos: solo se registran si fallan.
+    if (PROBES.test(req.url) && reply.statusCode < 400) return done();
     const line = formatAccessLine(req as never, reply.statusCode, reply.elapsedTime);
     if (reply.statusCode >= 500) logger.error(line);
     else if (reply.statusCode >= 400) logger.warn(line);

@@ -10,7 +10,13 @@ describe('RedemptionsController', () => {
 
   it('redeem passes the reward id', async () => {
     expect(await c.redeem(user, { reward_id: 7 })).toBe('r');
-    expect(svc.redeem).toHaveBeenCalledWith(user, 7);
+    expect(svc.redeem).toHaveBeenCalledWith(user, 7, undefined);
+  });
+
+  it('redeem forwards a valid Idempotency-Key and rejects a malformed one with 422', async () => {
+    await c.redeem(user, { reward_id: 7 }, 'key-abcdef-99');
+    expect(svc.redeem).toHaveBeenLastCalledWith(user, 7, 'key-abcdef-99');
+    expect(() => c.redeem(user, { reward_id: 7 }, 'bad key!')).toThrow(/Idempotency-Key/);
   });
   it('list/get delegate with the user', async () => {
     expect(await c.list(user, { status: 'ACTIVE' })).toBe('l');

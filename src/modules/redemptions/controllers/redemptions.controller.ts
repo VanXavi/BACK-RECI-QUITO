@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthProvider } from '../../auth/providers/jwt-auth.provider.js';
@@ -6,6 +6,7 @@ import type { UserRow } from '../../auth/repositories/users.repository.js';
 import { RedemptionsDocs } from '../redemptions.docs.js';
 import { ValidatorKeyProvider, type ValidatorPrincipal } from '../providers/validator-key.provider.js';
 import {
+  parseIdempotencyKey,
   listRedemptionsQuerySchema,
   redeemSchema,
   redemptionIdParamSchema,
@@ -21,8 +22,12 @@ export class RedemptionsController {
 
   @Post()
   @RedemptionsDocs.redeem()
-  redeem(@CurrentUser() user: UserRow, @Body({ schema: redeemSchema }) body: RedeemInput) {
-    return this.redemptions.redeem(user, body.reward_id);
+  redeem(
+    @CurrentUser() user: UserRow,
+    @Body({ schema: redeemSchema }) body: RedeemInput,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.redemptions.redeem(user, body.reward_id, parseIdempotencyKey(idempotencyKey));
   }
 
   @Get()
