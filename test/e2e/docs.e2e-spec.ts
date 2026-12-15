@@ -31,14 +31,16 @@ describe('API docs (e2e)', () => {
 
     const ops = Object.entries(spec.paths as Record<string, Record<string, any>>).flatMap(([path, methods]) =>
       Object.entries(methods).map(([method, op]) => ({ path, method, op })));
-    expect(ops).toHaveLength(18);
-    for (const { op } of ops) {
+    expect(ops).toHaveLength(20);
+    for (const { op, path } of ops) {
       expect(op.summary).toBeTruthy();
       expect(op.description.length).toBeGreaterThan(60);
       expect(op.tags).toHaveLength(1);
-      expect(Object.keys(op.responses).length).toBeGreaterThanOrEqual(2);
+      // the liveness probe has a single possible answer
+      if (path !== '/health') expect(Object.keys(op.responses).length).toBeGreaterThanOrEqual(2);
     }
 
+    for (const probe of ['/health', '/ready']) expect(ops.find((o) => o.path === probe)!.op.security).toBeUndefined();
     const byPath = (p: string, m: string) => ops.find((o) => o.path === `/api/v1${p}` && o.method === m)!.op;
     // public routes carry no lock; protected ones require the bearer scheme
     for (const [p, m] of [['/auth/register', 'post'], ['/auth/login', 'post'], ['/auth/refresh', 'post']] as const) {

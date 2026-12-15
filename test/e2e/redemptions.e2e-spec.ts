@@ -132,6 +132,37 @@ describe('Rewards + redemptions (e2e, real database)', () => {
       expect(statuses.filter((s) => s === 422)).toHaveLength(3);
       expect(await balance(u.id)).toBe(0);
     });
+
+    it('Idempotency-Key: a retry returns the same redemption and charges once; reuse with another reward is 422', async () => {
+      const u = await newUser(240);
+      const key = '6f0c1f3e-52a1-4c7e-9a64-0b8f1b2d7a10';
+      const send = (rewardId: number) =>
+        request(server()).post('/api/v1/redemptions').set(bearer(u.token)).set('Idempotency-Key', key).send({ reward_id: rewardId });
+      const first = await send(rw['Metro de Quito']!.id).expect(201);
+      const retry = await send(rw['Metro de Quito']!.id).expect(201);
+      expect(retry.body.data).toEqual(first.body.data);
+      expect(await balance(u.id)).toBe(160);
+      const other = await send(rw['Kobe Sushi & Rolls']!.id).expect(422);
+      expect(other.body.message).toMatch(/different request/);
+      expect(await balance(u.id)).toBe(160);
+    });
+
+    it('a malformed Idempotency-Key is 422 and spends nothing', async () => {
+      const u = await newUser(240);
+      const res = await request(server()).post('/api/v1/redemptions').set(bearer(u.token)).set('Idempotency-Key', 'short')
+        .send({ reward_id: rw['Metro de Quito']!.id }).expect(422);
+      expect(res.body.success).toBe(false);
+      expect(await balance(u.id)).toBe(240);
+    });
+
+    it('the response exposes a 30-day expires_at', async () => {
+      const u = await newUser(100);
+      const res = await redeem(u.token, rw['Metro de Quito']!.id).expect(201);
+      const detail = await request(server()).get(`/api/v1/redemptions/${res.body.data.redemption_id}`).set(bearer(u.token)).expect(200);
+      const days = (new Date(detail.body.data.expires_at).getTime() - Date.now()) / 86_400_000;
+      expect(days).toBeGreaterThan(29.9);
+      expect(days).toBeLessThan(30.1);
+    });
   });
 
   describe('list / get', () => {
