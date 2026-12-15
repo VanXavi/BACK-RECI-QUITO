@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'drizzle-kit';
+import { defineConfig } from 'drizzle-kit';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -9,8 +9,8 @@ if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './src/database/schema/index.ts',
-  out: './src/database/migrations',
+  schema: './src/core/database/schema/index.ts',
+  out: './src/core/database/migrations',
   dbCredentials: {
     url:
       process.env.DATABASE_URL ??
