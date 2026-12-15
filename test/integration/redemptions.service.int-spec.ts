@@ -1,3 +1,4 @@
+import { SettingsService } from '../../src/modules/settings/services/settings.service.js';
 import { ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { getEnv } from '../../src/core/config/env.js';
@@ -18,7 +19,7 @@ describe('RedemptionsService (integration, real SQL)', () => {
   beforeAll(async () => {
     ({ db, close } = await createTestDb());
     rw = await seedRewards(db);
-    service = new RedemptionsService(db, new RedemptionsRepository(db));
+    service = new RedemptionsService(db, new RedemptionsRepository(db), new SettingsService(db));
   });
   afterAll(async () => close());
 
@@ -132,7 +133,7 @@ describe('RedemptionsService (integration, real SQL)', () => {
             })));
         },
       });
-      const failing = new RedemptionsService(failingDb, new RedemptionsRepository(db));
+      const failing = new RedemptionsService(failingDb, new RedemptionsRepository(db), new SettingsService(db));
       await expect(failing.redeem(user, rw['Metro de Quito']!.id)).rejects.toThrow('boom');
       expect(await rows(user.id)).toHaveLength(0);
       expect(await balance(user.id)).toBe(500);

@@ -1,3 +1,4 @@
+import { SettingsService } from '../../src/modules/settings/services/settings.service.js';
 import { NotFoundException } from '@nestjs/common';
 import { UsersRepository, type UserRow } from '../../src/modules/auth/repositories/users.repository.js';
 import { RedemptionsRepository } from '../../src/modules/redemptions/repositories/redemptions.repository.js';
@@ -18,7 +19,7 @@ describe('RewardsService (integration, real SQL)', () => {
     ({ db, close } = await createTestDb());
     rw = await seedRewards(db);
     rewards = new RewardsService(new RewardsRepository(db));
-    redemptions = new RedemptionsService(db, new RedemptionsRepository(db));
+    redemptions = new RedemptionsService(db, new RedemptionsRepository(db), new SettingsService(db));
   });
   afterAll(async () => close());
 

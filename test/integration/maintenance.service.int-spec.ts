@@ -1,3 +1,4 @@
+import { SettingsService } from '../../src/modules/settings/services/settings.service.js';
 import type { AuthenticationStorage, RefreshTokenRecord } from '@nestjs/authentication';
 import { eq } from 'drizzle-orm';
 import { idempotencyKeys, redemptions, refreshTokens, revokedRefreshFamilies } from '../../src/core/database/schema/index.js';
@@ -25,7 +26,7 @@ describe('MaintenanceService (integration, real SQL)', () => {
     rw = await seedRewards(db);
     service = new MaintenanceService(db);
     store = new DrizzleRefreshTokenStore(db, { registerSource: vi.fn() } as unknown as AuthenticationStorage);
-    redemptionsService = new RedemptionsService(db, new RedemptionsRepository(db));
+    redemptionsService = new RedemptionsService(db, new RedemptionsRepository(db), new SettingsService(db));
     const user = await new UsersRepository(db).create({ name: 'U', email: uniqueEmail(), password: 'h' });
     userId = user.id;
     await setPoints(db, userId, 100_000);

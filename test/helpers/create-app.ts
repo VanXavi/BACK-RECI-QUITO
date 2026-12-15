@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { ThrottlerStorage } from '@nestjs/throttler';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { AppModule } from '../../src/app.module.js';
+import { registerAdminUi } from '../../src/core/http/admin-ui.js';
 import { createFastifyAdapter } from '../../src/core/http/fastify-adapter.js';
 import { HttpExceptionFilter } from '../../src/core/common/filters/http-exception.filter.js';
 import { createTestDb, type TestDb } from './test-db.js';
@@ -13,7 +14,7 @@ export type TestApp = { app: NestFastifyApplication; db: TestDb; close: () => Pr
 /** Full application on an in-process PostgreSQL with the real migrations (no mocks of our own code). */
 export async function createTestApp(
   configure?: (app: NestFastifyApplication) => void,
-  options: { throttle?: boolean; logger?: false | LoggerService; brokenDb?: boolean } = {},
+  options: { throttle?: boolean; logger?: false | LoggerService; brokenDb?: boolean; adminUiDir?: string } = {},
 ): Promise<TestApp> {
   const { db, close: closeDb } = await createTestDb();
   // Rate limiting is covered by its own test; elsewhere it would only make suites order-dependent.
@@ -41,6 +42,7 @@ export async function createTestApp(
   app.useGlobalPipes(new StandardSchemaValidationPipe({ errorHttpStatusCode: 422 }));
   app.useGlobalFilters(new HttpExceptionFilter());
   configure?.(app);
+  if (options.adminUiDir) await registerAdminUi(app, options.adminUiDir);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return {

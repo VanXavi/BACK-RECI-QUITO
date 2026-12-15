@@ -1,3 +1,4 @@
+import { SettingsService } from '../../src/modules/settings/services/settings.service.js';
 import { ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { getEnv } from '../../src/core/config/env.js';
@@ -23,7 +24,7 @@ describe('DeliveriesService (integration, real SQL)', () => {
   beforeAll(async () => {
     ({ db, close } = await createTestDb());
     stations = await seedStations(db);
-    service = new DeliveriesService(db, new DeliveriesRepository(db), pluvial);
+    service = new DeliveriesService(db, new DeliveriesRepository(db), pluvial, new SettingsService(db));
   });
   afterAll(async () => close());
   beforeEach(() => { multiplier = 1; });
@@ -150,7 +151,7 @@ describe('DeliveriesService (integration, real SQL)', () => {
           );
       },
     });
-    const failing = new DeliveriesService(failingDb, new DeliveriesRepository(db), pluvial);
+    const failing = new DeliveriesService(failingDb, new DeliveriesRepository(db), pluvial, new SettingsService(db));
     await expect(failing.create(user, body())).rejects.toThrow('boom');
     expect(await db.select().from(deliveries).where(eq(deliveries.userId, user.id))).toHaveLength(0);
     expect(await freshUser(user.id)).toMatchObject({ pointsBalance: 0, totalContainersDiverted: 0 });

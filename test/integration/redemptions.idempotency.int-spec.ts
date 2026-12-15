@@ -1,3 +1,4 @@
+import { SettingsService } from '../../src/modules/settings/services/settings.service.js';
 import { UnprocessableEntityException } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { idempotencyKeys, redemptions, users } from '../../src/core/database/schema/index.js';
@@ -16,7 +17,7 @@ describe('Redemptions: idempotency and expiry (integration, real SQL)', () => {
   beforeAll(async () => {
     ({ db, close } = await createTestDb());
     rw = await seedRewards(db);
-    service = new RedemptionsService(db, new RedemptionsRepository(db));
+    service = new RedemptionsService(db, new RedemptionsRepository(db), new SettingsService(db));
   });
   afterAll(async () => close());
 

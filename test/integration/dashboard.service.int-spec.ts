@@ -1,3 +1,4 @@
+import { SettingsService } from '../../src/modules/settings/services/settings.service.js';
 import { UsersRepository, type UserRow } from '../../src/modules/auth/repositories/users.repository.js';
 import { DashboardService } from '../../src/modules/dashboard/services/dashboard.service.js';
 import { DeliveriesRepository } from '../../src/modules/recycling/repositories/deliveries.repository.js';
@@ -17,15 +18,16 @@ describe('DashboardService + weather bonus (integration, real SQL)', () => {
   let dashboard: DashboardService;
   let deliveries: DeliveriesService;
   let stations: Awaited<ReturnType<typeof seedStations>>;
-  const weather = new WeatherService(new MockWeatherProvider());
+  let weather: WeatherService;
 
   beforeAll(async () => {
     ({ db, close } = await createTestDb());
     stations = await seedStations(db);
     await seedRewards(db);
+    weather = new WeatherService(new MockWeatherProvider(), new SettingsService(db));
     const deliveriesRepo = new DeliveriesRepository(db);
     dashboard = new DashboardService(new RewardsRepository(db), deliveriesRepo, weather);
-    deliveries = new DeliveriesService(db, deliveriesRepo, new WeatherPluvialBonusProvider(weather));
+    deliveries = new DeliveriesService(db, deliveriesRepo, new WeatherPluvialBonusProvider(weather), new SettingsService(db));
   });
   afterAll(async () => { delete process.env.WEATHER_MOCK_CONDITION; resetEnvCache(); await close(); });
 
