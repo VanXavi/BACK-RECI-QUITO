@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
@@ -44,6 +45,8 @@ export function toRedemptionDto(r: NonNullable<RedemptionView>) {
 
 @Injectable()
 export class RedemptionsService {
+  private readonly logger = new Logger(RedemptionsService.name);
+
   constructor(
     @InjectDrizzle() private readonly db: Db,
     private readonly repo: RedemptionsRepository,
@@ -75,6 +78,7 @@ export class RedemptionsService {
       const [reward] = await tx.select().from(rewards).where(and(eq(rewards.id, rewardId), eq(rewards.isActive, true)));
       if (!reward) throw new NotFoundException('Reward not found');
       if (locked.pointsBalance < reward.pointsCost) {
+        this.logger.debug(`Redeem refused: insufficient points user=${user.id} reward=${rewardId}`);
         throw new UnprocessableEntityException(
           `Insufficient points: you have ${locked.pointsBalance} and this reward costs ${reward.pointsCost}`,
         );
@@ -107,6 +111,7 @@ export class RedemptionsService {
       });
       await tx.update(users).set({ pointsBalance: newBalance, updatedAt: new Date() }).where(eq(users.id, user.id));
 
+      this.logger.log(`Redemption created id=${id} user=${user.id} reward=${rewardId} type=${reward.redemptionType} points=${reward.pointsCost}`);
       return {
         redemptionId: id,
         uniqueUuid,
@@ -157,9 +162,11 @@ export class RedemptionsService {
     const row = await this.repo.findById(id, ownerId);
     if (!row) throw new NotFoundException('Redemption not found');
     if (updated.length === 0) {
+      this.logger.warn(`Mark-used refused id=${id} status=${row.status} by=${ownerId ? `user=${ownerId}` : 'validator'}`);
       const why = row.status === 'USED' ? `already used at ${row.usedAt?.toISOString()}` : `not active (${row.status})`;
       throw new ConflictException(`Redemption ${why}`);
     }
+    this.logger.log(`Redemption used id=${id} by=${ownerId ? `user=${ownerId}` : 'validator'}`);
     return toRedemptionDto(row);
   }
 }

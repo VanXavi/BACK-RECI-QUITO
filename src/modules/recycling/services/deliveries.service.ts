@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
@@ -30,6 +31,8 @@ const isUniqueViolation = (e: unknown) =>
 
 @Injectable()
 export class DeliveriesService {
+  private readonly logger = new Logger(DeliveriesService.name);
+
   constructor(
     @InjectDrizzle() private readonly db: Db,
     private readonly repo: DeliveriesRepository,
@@ -45,7 +48,10 @@ export class DeliveriesService {
     if (!station) throw new NotFoundException('Station not found');
 
     const session = verifySessionToken(getEnv().AUTH_SECRET, input.qr_session_token);
-    if (!session) throw new UnprocessableEntityException('Invalid qr_session_token');
+    if (!session) {
+      this.logger.warn(`Invalid qr_session_token user=${user.id} station=${station.code}`);
+      throw new UnprocessableEntityException('Invalid qr_session_token');
+    }
     if (session.stationCode !== station.code) {
       throw new UnprocessableEntityException('qr_session_token does not belong to this station');
     }
@@ -108,6 +114,9 @@ export class DeliveriesService {
           })
           .where(eq(users.id, user.id));
 
+        this.logger.log(
+          `Delivery created id=${delivery!.id} user=${user.id} station=${station.code} points=${calc.pointsEarned}${calc.rainBonusApplied ? ' rain_bonus=yes' : ''}`,
+        );
         return {
           deliveryId: delivery!.id,
           station: { id: station.id, code: station.code, name: station.name },
@@ -123,7 +132,10 @@ export class DeliveriesService {
         };
       });
     } catch (error) {
-      if (isUniqueViolation(error)) throw new ConflictException('qr_session_token already used');
+      if (isUniqueViolation(error)) {
+        this.logger.warn(`Reused qr_session_token user=${user.id} station=${station.code}`);
+        throw new ConflictException('qr_session_token already used');
+      }
       throw error;
     }
   }

@@ -2,7 +2,7 @@ import type {
   ArgumentsHost,
   ExceptionFilter as NestExceptionFilter,
 } from '@nestjs/common';
-import { Catch, HttpException, HttpStatus } from '@nestjs/common';
+import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 type ErrorBody = {
@@ -11,6 +11,7 @@ type ErrorBody = {
   error: string;
   message: string | string[];
   path: string;
+  request_id?: string;
   timestamp: string;
 };
 
@@ -30,6 +31,8 @@ function statusLabel(status: number): string {
 
 @Catch()
 export class HttpExceptionFilter implements NestExceptionFilter {
+  private readonly logger = new Logger('Exception');
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const reply = ctx.getResponse<FastifyReply>();
@@ -55,12 +58,19 @@ export class HttpExceptionFilter implements NestExceptionFilter {
       }
     }
 
+    if (status >= 500) {
+      // Detalle solo en el log (nunca en la respuesta): pila completa y request id para correlacionar.
+      const detail = exception instanceof Error ? exception.stack : String(exception);
+      this.logger.error(`Unhandled error on ${request.method} ${request.url.split('?')[0]} id=${request.id}`, detail);
+    }
+
     const payload: ErrorBody = {
       success: false,
       statusCode: status,
       error: statusLabel(status),
       message,
-      path: request.url,
+      path: request.url.split('?')[0]!,
+      request_id: request.id,
       timestamp: new Date().toISOString(),
     };
 
