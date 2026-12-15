@@ -47,18 +47,20 @@ Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 
 **Notas:** `qr_session_token` = `RQ-DEP|{station_code}|{nonce}|{hmac_12}` (HMAC con `AUTH_SECRET`, un solo uso). Constantes de envases y PUNTOS por kg en `utils/delivery-rules.ts`. El bono por lluvia se obtiene vía `PluvialBonusProvider` (hoy `RAIN_BONUS_ACTIVE`; la Fase 5 lo conecta al clima).
 
-## Fase 4 â€” Recompensas y canjes
+## Fase 4 — Recompensas y canjes (completada)
 
-- [ ] Implementar `RewardsModule` y `RedemptionsModule`.
-- [ ] `GET /api/v1/rewards` (catÃ¡logo, filtro categorÃ­a, `user_active_count`, `can_afford`).
-- [ ] `GET /api/v1/rewards/:id` (detalle + cupones activos del usuario).
-- [ ] `POST /api/v1/redemptions` (canje transaccional con `SELECT ... FOR UPDATE`).
-- [ ] GeneraciÃ³n QR irrepetible (UUID v4 + HMAC SHA-256, payload `RQ-METRO|...`).
-- [ ] GeneraciÃ³n cupÃ³n alfanumÃ©rico Ãºnico (10 chars, sin `0,1,O,I`).
-- [ ] `GET /api/v1/redemptions` (filtros `status`, `reward_id`).
-- [ ] `GET /api/v1/redemptions/:id`.
-- [ ] `PATCH /api/v1/redemptions/:id/mark-used` (idempotencia/conflicto 409).
-- [ ] Pruebas de concurrencia (doble canje, saldo insuficiente, QR reutilizado).
+- [x] Implementar `RewardsModule` y `RedemptionsModule`.
+- [x] `GET /api/v1/rewards` (catÃ¡logo, filtro categorÃ­a, `user_active_count`, `can_afford`).
+- [x] `GET /api/v1/rewards/:id` (detalle + cupones activos del usuario).
+- [x] `POST /api/v1/redemptions` (canje transaccional con `SELECT ... FOR UPDATE`).
+- [x] GeneraciÃ³n QR irrepetible (UUID v4 + HMAC SHA-256, payload `RQ-METRO|...`).
+- [x] GeneraciÃ³n cupÃ³n alfanumÃ©rico Ãºnico (10 chars, sin `0,1,O,I`).
+- [x] `GET /api/v1/redemptions` (filtros `status`, `reward_id`).
+- [x] `GET /api/v1/redemptions/:id`.
+- [x] `PATCH /api/v1/redemptions/:id/mark-used` (idempotencia/conflicto 409).
+- [x] Pruebas de concurrencia (doble canje, saldo insuficiente, QR reutilizado).
+
+**Notas:** `rewards.locations` (jsonb, migración `0003`) alimenta «locales válidos». Saldo insuficiente = 422. `mark-used` acepta Bearer del dueño o `X-Validator-Key` (`VALIDATOR_API_KEY`, solo en esa ruta). Los canjes no caducan por defecto (`expires_at` nulo).
 
 ## Fase 5 â€” Dashboard e impacto pluvial
 

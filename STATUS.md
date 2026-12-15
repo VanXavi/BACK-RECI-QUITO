@@ -62,3 +62,10 @@ El proyecto está en fase de arranque. Existe la base de NestJS 12 con TypeScrip
 
 - `RecyclingModule`: `GET /recycling/stations` (zona, distancia Haversine), `GET /recycling/stations/:id`, `POST /recycling/deliveries` (transaccional, token firmado de un solo uso, bono por lluvia vía `PluvialBonusProvider`) y `GET /recycling/deliveries` (paginado, filtro por material).
 - Tests: unitarias, integración (SQL real: concurrencia, rollback, ledger) y e2e. Próximo: Fase 4 (recompensas y canjes).
+
+## Actualización — Fase 4 completada (Recompensas y canjes)
+
+- `RewardsModule`: `GET /rewards` (categoría, `user_active_count`, `can_afford`) y `GET /rewards/:id` (locales + cupones activos).
+- `RedemptionsModule`: `POST /redemptions` (transaccional con `FOR UPDATE`, QR firmado o cupón de 10 caracteres), `GET /redemptions`, `GET /redemptions/:id`, `PATCH /redemptions/:id/mark-used` (atómico, 409 al reusar; dueño o validador con `X-Validator-Key`).
+- Migración `0003` (`rewards.locations`). Tests de concurrencia: doble canje, saldo insuficiente, escaneos simultáneos.
+- Próximo: Fase 5 (dashboard y bono pluvial real).

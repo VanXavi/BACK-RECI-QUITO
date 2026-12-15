@@ -82,7 +82,7 @@
 | `recycling_stations` | `id`, `code`, `name`, `zone` (NORTE/CENTRO/SUR/VALLES), `address`, `latitude` (numeric 10,7), `longitude` (numeric 10,7), `status` (ONLINE/MAINTENANCE/FULL), `fill_percentage` (smallint), `accepted_materials` (jsonb), `schedule` |
 | `deliveries` | `id`, `user_id` (FK), `station_id` (FK), `qr_session_token`, `total_weight_kg`, `containers_diverted`, `points_earned`, `rain_bonus_applied` (bool), timestamps |
 | `delivery_items` | `id`, `delivery_id` (FK), `material` (PET/ALUMINUM/CARDBOARD), `units`, `weight_kg` |
-| `rewards` | `id`, `brand`, `title`, `subtitle`, `category` (transporte/comida/cine), `points_cost` (int), `original_price`, `promo_price`, `redemption_type` (QR_TICKET/COUPON_CODE), `image_url`, `logo_url`, `terms`, `is_active` (bool) |
+| `rewards` | `id`, `brand`, `title`, `subtitle`, `category` (transporte/comida/cine), `points_cost` (int), `original_price`, `promo_price`, `redemption_type` (QR_TICKET/COUPON_CODE), `image_url`, `logo_url`, `terms`, `locations` (jsonb), `is_active` (bool) |
 | `redemptions` | `id`, `user_id` (FK), `reward_id` (FK), `unique_uuid` (uuid v4), `coupon_code` (varchar 10, unique, nullable), `qr_payload` (text, nullable), `qr_signature` (varchar 64), `status` (ACTIVE/USED/EXPIRED), `points_spent`, `used_at`, `expires_at`, timestamps |
 | `point_transactions` | `id`, `user_id` (FK), `type` (EARN_DELIVERY/EARN_RAIN_BONUS/SPEND_REDEMPTION), `amount` (int +/-), `balance_after`, `reference_type`, `reference_id`, timestamps |
 

@@ -19,7 +19,8 @@ NestJS 12 · Fastify · TypeScript ESM · PostgreSQL + Drizzle · `@nestjs/authe
 | [`database`](./src/core/database/README.md) | ✅ | Esquema, migraciones, seed |
 | [`docs`](./src/core/docs/README.md) | ✅ | Scalar + OpenAPI |
 | [`recycling`](./src/modules/recycling/README.md) | ✅ | Puntos verdes y entregas |
-| `rewards` / `redemptions` | Fase 4 | Catálogo y canjes |
+| [`rewards`](./src/modules/rewards/README.md) | ✅ | Catálogo de recompensas |
+| [`redemptions`](./src/modules/redemptions/README.md) | ✅ | Canjes, QR/cupones, validación de uso |
 | `dashboard` | Fase 5 | Resumen y bono por lluvia |
 
 Avance detallado en [ROADMAP.md](./ROADMAP.md) y [STATUS.md](./STATUS.md).
