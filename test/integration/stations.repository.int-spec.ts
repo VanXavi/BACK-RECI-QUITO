@@ -46,6 +46,25 @@ describe('StationsRepository (integration, real SQL)', () => {
     expect(rows[0]!.distanceKm).toBe(0);
   });
 
+  it('filters by status', async () => {
+    expect((await repo.list({ status: 'MAINTENANCE' })).map((r) => r.code)).toEqual(['ST-099']);
+    expect((await repo.list({ status: 'FULL' })).map((r) => r.code)).toEqual(['ST-098']);
+    expect((await repo.list({ status: 'ONLINE', zone: 'SUR' })).map((r) => r.code)).toEqual(['ST-012']);
+  });
+
+  it('limits by radius, keeping distance order', async () => {
+    const [lat, lng] = [-0.1807, -78.4678];
+    const all = await repo.list({ lat, lng });
+    const radiusKm = 5;
+    const rows = await repo.list({ lat, lng, radiusKm });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.length).toBeLessThan(all.length);
+    expect(rows.every((r) => r.distanceKm! <= radiusKm)).toBe(true);
+    expect(rows.map((r) => r.code)).toEqual(all.filter((r) => r.distanceKm! <= radiusKm).map((r) => r.code));
+    expect(rows[0]!.code).toBe('ST-003');
+    expect(await repo.list({ zone: 'SUR', lat, lng, radiusKm })).toEqual([]);
+  });
+
   it('finds by id or null', async () => {
     expect((await repo.findById(stations['ST-012']!.id))?.name).toBe('Terminal Quitumbe');
     expect(await repo.findById(9999)).toBeNull();

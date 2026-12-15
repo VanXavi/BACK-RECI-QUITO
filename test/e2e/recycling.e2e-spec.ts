@@ -60,8 +60,18 @@ describe('Recycling (e2e, real database)', () => {
       expect(d[0]).toBeGreaterThan(0);
     });
 
-    it('422 on bad filters: lat without lng, unknown zone, out of range', async () => {
-      for (const q of ['?lat=-0.18', '?zone=OESTE', '?lat=999&lng=0']) {
+    it('filters by status and radius_km', async () => {
+      const st = await request(server()).get(api('/stations?status=FULL')).set(auth()).expect(200);
+      expect(st.body.data.map((s: { code: string }) => s.code)).toEqual(['ST-098']);
+
+      const near = await request(server()).get(api('/stations?lat=-0.1807&lng=-78.4678&radius_km=5')).set(auth()).expect(200);
+      expect(near.body.data.length).toBeGreaterThan(0);
+      expect(near.body.data.length).toBeLessThan(7);
+      expect(near.body.data.every((s: { distance_km: number }) => s.distance_km <= 5)).toBe(true);
+    });
+
+    it('422 on bad filters: lat without lng, unknown zone, out of range, radius/status', async () => {
+      for (const q of ['?lat=-0.18', '?zone=OESTE', '?lat=999&lng=0', '?radius_km=5', '?status=BROKEN', '?lat=0&lng=0&radius_km=0']) {
         const res = await request(server()).get(api(`/stations${q}`)).set(auth()).expect(422);
         expect(res.body.success).toBe(false);
       }

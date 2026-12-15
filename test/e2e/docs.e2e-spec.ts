@@ -31,7 +31,7 @@ describe('API docs (e2e)', () => {
 
     const ops = Object.entries(spec.paths as Record<string, Record<string, any>>).flatMap(([path, methods]) =>
       Object.entries(methods).map(([method, op]) => ({ path, method, op })));
-    expect(ops).toHaveLength(16);
+    expect(ops).toHaveLength(18);
     for (const { op } of ops) {
       expect(op.summary).toBeTruthy();
       expect(op.description.length).toBeGreaterThan(60);
@@ -46,7 +46,7 @@ describe('API docs (e2e)', () => {
     }
     for (const [p, m] of [
       ['/auth/logout', 'post'], ['/user/profile', 'get'], ['/user/profile', 'put'], ['/rewards', 'get'],
-      ['/redemptions', 'post'], ['/redemptions', 'get'], ['/redemptions/{id}/mark-used', 'patch'],
+      ['/redemptions', 'post'], ['/redemptions', 'get'], ['/dashboard/summary', 'get'], ['/dashboard/pluvial-status', 'get'], ['/redemptions/{id}/mark-used', 'patch'],
     ] as const) {
       expect(byPath(p, m).security).toEqual([{ bearer: [] }]);
     }
