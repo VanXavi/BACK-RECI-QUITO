@@ -31,7 +31,7 @@ describe('API docs (e2e)', () => {
 
     const ops = Object.entries(spec.paths as Record<string, Record<string, any>>).flatMap(([path, methods]) =>
       Object.entries(methods).map(([method, op]) => ({ path, method, op })));
-    expect(ops).toHaveLength(6);
+    expect(ops).toHaveLength(10);
     for (const { op } of ops) {
       expect(op.summary).toBeTruthy();
       expect(op.description.length).toBeGreaterThan(60);
