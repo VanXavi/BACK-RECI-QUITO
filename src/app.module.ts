@@ -7,6 +7,8 @@ import { ResponseEnvelopeInterceptor } from './core/common/interceptors/response
 import { AuthModule } from './modules/auth/auth.module.js';
 import { DatabaseModule } from './core/database/database.module.js';
 import { RecyclingModule } from './modules/recycling/recycling.module.js';
+import { RedemptionsModule } from './modules/redemptions/redemptions.module.js';
+import { RewardsModule } from './modules/rewards/rewards.module.js';
 import { UserModule } from './modules/user/user.module.js';
 
 @Module({
@@ -21,6 +23,8 @@ import { UserModule } from './modules/user/user.module.js';
     AuthModule,
     UserModule,
     RecyclingModule,
+    RewardsModule,
+    RedemptionsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

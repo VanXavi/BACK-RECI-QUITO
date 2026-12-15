@@ -1,0 +1,1 @@
+ALTER TABLE "rewards" ADD COLUMN "locations" jsonb DEFAULT '[]'::jsonb NOT NULL;

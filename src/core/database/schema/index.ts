@@ -117,6 +117,7 @@ export const rewards = pgTable('rewards', {
   imageUrl: text('image_url'),
   logoUrl: text('logo_url'),
   terms: text('terms'),
+  locations: jsonb('locations').$type<string[]>().notNull().default([]),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

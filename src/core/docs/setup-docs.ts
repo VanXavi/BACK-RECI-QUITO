@@ -105,6 +105,8 @@ export function setupDocs(app: INestApplication, env: Env): void {
     .addTag('Autenticación', 'Registro, inicio y cierre de sesión, y renovación de tokens.')
     .addTag('Perfil', 'Datos del ciudadano autenticado: saldo de PUNTOS, impacto, nivel y cupones activos.')
     .addTag('Reciclaje', 'Mapa de los 18 Puntos Verdes y registro e historial de entregas que acreditan PUNTOS.')
+    .addTag('Recompensas', 'Catálogo de recompensas con saldo y cupones activos del usuario.')
+    .addTag('Canjes', 'Canje de PUNTOS por QR y cupones irrepetibles, y su validación de uso.')
     .build();
   const document = SwaggerModule.createDocument(app, config);
 
