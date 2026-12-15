@@ -84,3 +84,9 @@ El proyecto está en fase de arranque. Existe la base de NestJS 12 con TypeScrip
 - `Idempotency-Key` opcional en `POST /redemptions` (tabla `idempotency_keys`, migración 0004).
 - `Dockerfile`, `docker-compose.yml`, CI de GitHub Actions y `docs/DEPLOY.md`.
 - Sin Redis: si algún día hay más de una instancia, la caché, los jobs y el rate limit deben pasar a un almacén compartido.
+
+## Actualización — Base de administradores
+
+- `users.is_admin` (`null` por defecto, migración 0005). Los administradores salen de `ADMIN_EMAILS` + `ADMIN_PASSWORD` (común, ≥12) y se sincronizan al arrancar: alta/promoción, contraseña restablecida si difiere y baja (sin borrar la cuenta) si el correo se quita.
+- Módulo `admin`: `AdminGuard`, `GET /admin/me`; `is_admin` en login/registro y `GET /user/profile`. Nada permite fijar el rol por la API.
+- Pendiente: panel React y endpoints de configuración (zonas, pesos).

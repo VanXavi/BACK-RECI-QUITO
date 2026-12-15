@@ -48,6 +48,7 @@ Fuente de verdad funcional: `Backend_Especificaciones.md` (el documento original
 - `@nestjs/authentication`: guard **global**; toda ruta es protegida salvo las marcadas con `@Public()`. Usuario actual con `@CurrentUser() user: UserRow`.
 - Access JWT de 15 min + refresh token opaco persistido en Postgres (`refresh_tokens`, `revoked_refresh_families`). El logout sin `refresh_token` revoca todas las sesiones.
 - Contraseñas con `PasswordHasher` de la librería (scrypt); nunca devolver `password`. `AUTH_SECRET` debe tener ≥32 caracteres.
+- **Administradores:** `users.is_admin` (`null` por defecto). Se definen en `.env` con `ADMIN_EMAILS` + `ADMIN_PASSWORD` (≥12, común a todos) y se sincronizan al arrancar (`modules/admin`): alta/promoción, contraseña restablecida y baja si el correo se quita. Toda ruta `/admin/*` lleva `@UseGuards(AdminGuard)` en el controlador. Nunca registrar correos ni contraseñas de admins; ningún endpoint fija `is_admin`.
 - Throttling con `@nestjs/throttler`: global 120/min; login 10/min (`@Throttle` por ruta).
 
 ### Datos y transacciones
