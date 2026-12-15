@@ -13,6 +13,7 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  VALIDATOR_API_KEY: z.string().min(16, 'VALIDATOR_API_KEY must be at least 16 characters').optional(),
   DOCS_PUBLIC: z
     .enum(['true', 'false'])
     .default('false')
