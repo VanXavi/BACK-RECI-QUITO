@@ -1,116 +1,88 @@
 # RECI-QUITO Backend
 
-API REST del sistema **RECI-QUITO** (Quito, Ecuador) para la app móvil React Native / Expo. Gestiona autenticación, perfil ciudadano, puntos verdes, entregas de reciclaje, cálculo de impacto pluvial, recompensas y canjes con códigos/QR irrepetibles.
+API REST de **RECI-QUITO** (Quito, Ecuador) para la app móvil React Native / Expo: ciudadanos reciclan en 18 puntos verdes, ganan **PUNTOS** y los canjean por recompensas con QR/cupones irrepetibles.
+
+> Contrato funcional: [`Backend_Especificaciones.md`](./Backend_Especificaciones.md). Terminología oficial: **PUNTOS**.
 
 ## Stack
 
-- **Runtime:** Node.js 22 LTS + TypeScript (ESM estricto)
-- **Framework:** NestJS 12 + Fastify (`@nestjs/platform-fastify`)
-- **Base de datos:** PostgreSQL 16+ con Drizzle ORM (`drizzle-orm` + `@nestjs/drizzle`)
-- **Autenticación:** `@nestjs/authentication` (Bearer token)
-- **Validación:** Zod (Standard Schema / `StandardSchemaValidationPipe`)
-- **Documentación API:** OpenAPI (`@nestjs/swagger`) + Scalar (`@scalar/nestjs-api-reference`)
-- **HTTP/Seguridad:** `@fastify/helmet`, `@fastify/compress`, `@fastify/multipart`
-- **Paquete/runner:** Bun
+NestJS 12 · Fastify · TypeScript ESM · PostgreSQL + Drizzle · `@nestjs/authentication` (JWT + refresh) · Zod · OpenAPI + Scalar · SWC · Vitest · Bun
 
-> Terminología oficial del dominio: **PUNTOS** (no "Eco-Puntos").
+## Módulos
 
-## Módulos de dominio (objetivo)
+| Módulo | Estado | Qué hace |
+| --- | --- | --- |
+| [`auth`](./src/modules/auth/README.md) | ✅ | Registro, login, refresh, logout |
+| [`user`](./src/modules/user/README.md) | ✅ | Perfil, métricas y nivel |
+| [`common`](./src/core/common/README.md) | ✅ | Formato de respuestas y errores |
+| [`config`](./src/core/config/README.md) | ✅ | Variables de entorno |
+| [`database`](./src/core/database/README.md) | ✅ | Esquema, migraciones, seed |
+| [`docs`](./src/core/docs/README.md) | ✅ | Scalar + OpenAPI |
+| `recycling` | Fase 3 | Estaciones y entregas |
+| `rewards` / `redemptions` | Fase 4 | Catálogo y canjes |
+| `dashboard` | Fase 5 | Resumen y bono por lluvia |
 
-- `Auth` — registro, login, logout, sesión Bearer.
-- `Users` — perfil, saldo y métricas de impacto.
-- `Dashboard` — resumen de inicio y estado pluvial/bono por lluvia.
-- `Recycling` — 18 puntos verdes de Quito y registro/historial de entregas.
-- `Rewards` — catálogo de recompensas (transporte, comida, cine).
-- `Redemptions` — canjes múltiples, cupones/QR irrepetibles y validación de uso.
+Avance detallado en [ROADMAP.md](./ROADMAP.md) y [STATUS.md](./STATUS.md).
 
-## Estructura del proyecto
+## Estructura
 
 ```text
 src/
-  main.ts
+  main.ts                 # bootstrap Fastify, CORS, helmet, docs
   app.module.ts
-  database/        # (planificado) esquema Drizzle, migraciones, seed
-  modules/         # (planificado) módulos por dominio
+  modules/                # NEGOCIO: un módulo por dominio (cada uno con README.md)
+    auth/
+      controllers/  services/  repositories/  providers/  stores/  schemas/
+      auth.module.ts
+    user/
+      controllers/  services/  schemas/  utils/
+      user.module.ts
+  core/                   # CONFIGURACIÓN GENERAL y piezas transversales
+    config/               # validación de env (Zod)
+    database/             # módulo Drizzle, esquema, migraciones, seed
+    common/               # filtro de errores, interceptor de respuesta
+    docs/                 # OpenAPI + Scalar
 test/
+  e2e/                    # app completa sobre PostgreSQL en memoria (*.e2e-spec.ts)
+  integration/            # repositorios/servicios contra SQL real (*.int-spec.ts)
+  helpers/                # createTestApp, createTestDb, setup de env
 ```
 
-## Requisitos
+Las pruebas unitarias viven junto al código (`*.spec.ts`).
 
-- Bun instalado
-- PostgreSQL 16+ en ejecución
-- Node.js 22+ (compatible con el toolchain del proyecto)
-
-## Configuración
-
-1. Instalar dependencias:
+## Puesta en marcha
 
 ```bash
 bun install
-```
-
-2. Crear archivo `.env` en la raíz (ejemplo base):
-
-```env
-# App
-PORT=3000
-NODE_ENV=development
-
-# Database
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/reci_quito
-
-# Auth
-AUTH_SECRET=change-me
-```
-
-3. Ejecutar migraciones y seed (cuando estén configurados):
-
-```bash
-bun x drizzle-kit migrate
+cp .env.example .env      # ajustar DATABASE_URL, AUTH_SECRET (≥32 chars), DOCS_*
+bun run db:migrate
 bun run db:seed
+bun run start:dev         # http://localhost:3000/api/v1
 ```
 
-## Ejecución
+Documentación interactiva: `http://localhost:3000/docs` (libre con `DOCS_PUBLIC=true`; si no, usuario/contraseña de `DOCS_USER`/`DOCS_PASSWORD`).
 
-```bash
-# desarrollo (watch)
-bun run start:dev
+## Scripts
 
-# desarrollo
-bun run start
+| Script | Uso |
+| --- | --- |
+| `start:dev` / `start:prod` | Desarrollo con watch / producción (`bun run build` antes) |
+| `build` | Compila con SWC + type-check |
+| `test` / `test:integration` / `test:e2e` | Unitarias / integración / e2e |
+| `test:all` / `test:cov` | Las tres suites / cobertura unitaria |
+| `lint` | oxlint |
+| `db:generate` / `db:migrate` / `db:seed` | Migraciones y datos iniciales |
 
-# producción
-bun run build
-bun run start:prod
-```
+## Convenciones de la API
 
-La API se expone con prefijo global `/api/v1` (configuración objetivo del proyecto).
+- Prefijo `/api/v1`; éxito `{ "success": true, "data": ... }`, error `{ "success": false, "statusCode", "error", "message", ... }`.
+- Claves de entrada y salida en **snake_case**.
+- Rutas protegidas por defecto (Bearer); públicas con `@Public()`.
 
-## Pruebas
-
-```bash
-# unitarias
-bun run test
-
-# e2e
-bun run test:e2e
-
-# cobertura
-bun run test:cov
-```
-
-## Documentación del producto
-
-- [PRD.md](./PRD.md) — requisitos de producto y especificación funcional.
-- [ROADMAP.md](./ROADMAP.md) — plan de implementación por fases.
-- [STATUS.md](./STATUS.md) — estado actual del proyecto.
+Reglas completas para quien desarrolle (o un agente): [AGENTS.md](./AGENTS.md). Producto: [PRD.md](./PRD.md).
 
 ## Reglas clave del dominio
 
-- Moneda del sistema: **PUNTOS** (`points_balance`, `points_cost`, etc.).
-- Un usuario puede canjear la **misma recompensa múltiples veces**; cada canje crea un registro independiente en `redemptions`.
-- Códigos/QR **irrepetibles**:
-  - QR (Metro): `RQ-METRO|{redemption_id}|{unique_uuid}|{hmac_12_chars}` (UUID v4 + HMAC SHA-256).
-  - Cupón alfanumérico (KFC/Kobe/Multicines): 10 caracteres (8 letras sin `0,1,O,I` + 2 números), único en BD.
-- Canje transaccional con bloqueo pesimista (`SELECT ... FOR UPDATE`) para evitar saldo negativo y colisiones.
-- Cobertura inicial: **18 puntos verdes** en Norte, Centro, Sur y Valles de Quito.
+- Un usuario puede canjear la misma recompensa varias veces; cada canje es una fila independiente.
+- QR Metro: `RQ-METRO|{redemption_id}|{unique_uuid}|{hmac_12_chars}`; cupón: 10 caracteres (8 letras sin `0,1,O,I` + 2 números), único en BD.
+- Canje transaccional con `SELECT ... FOR UPDATE`; un QR/cupón usado responde 409.

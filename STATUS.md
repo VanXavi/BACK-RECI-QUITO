@@ -1,6 +1,6 @@
 # STATUS — RECI-QUITO Backend
 
-**Fecha de actualización:** 2026-12-14  
+**Fecha de actualización:** 2026-12-15  
 **Estado general:** 🟡 En inicio (scaffold + dependencias instaladas, sin funcionalidad de dominio)
 
 ## Resumen ejecutivo
@@ -49,3 +49,11 @@ El proyecto está en fase de arranque. Existe la base de NestJS 12 con TypeScrip
 - BD migrada y seed cargada.
 - Flujo completo probado: registro → login → ver estaciones → registrar entrega → canjear recompensa → consultar/validar canje.
 - Errores con formato uniforme y validaciones activas.
+
+## Actualización — Fase 2 completada (Auth y perfil)
+
+- `AuthModule`: `POST /auth/register|login|refresh|logout` (login con throttling 5/min), JWT access 15m + refresh opaco en BD (`DrizzleRefreshTokenStore`).
+- `UserModule`: `GET/PUT /user/profile` (saldo, métricas, cupones activos, nivel por kg; cambio de contraseña revoca todas las sesiones).
+- Guard global de autenticación: rutas protegidas por defecto, `@Public()` para las abiertas.
+- Migración `0001` (tablas de refresh tokens). El seed ahora hashea con `PasswordHasher` (re-ejecutar `db:seed` en BD existentes; el hash SHA-256 anterior no sirve para login).
+- Tests: unitarios (auth service, schemas, nivel) y e2e con repositorio/BD simulados. Próximo: Fase 3 (puntos verdes y entregas).

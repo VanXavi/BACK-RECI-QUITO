@@ -14,23 +14,25 @@ Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 - [x] Registrar `helmet`, `compress` y multipart en Fastify.
 - [x] Configurar validación global (Zod / `StandardSchemaValidationPipe`) y formato de errores uniforme (filtro global).
 - [x] Configurar variables de entorno (`@nestjs/config` o esquema Zod de env) y `.env.example`.
-- [x] Integrar `@nestjs/drizzle` + conexión PostgreSQL (`pg`) y estructura `src/database/`.
+- [x] Integrar `@nestjs/drizzle` + conexión PostgreSQL (`pg`) y estructura `src/core/database/`.
 - [x] Definir esquema Drizzle para tablas del PRD (users, stations, deliveries, delivery_items, rewards, redemptions, point_transactions).
 - [x] Configurar Drizzle Kit (migraciones) y scripts (`db:generate`, `db:migrate`, `db:seed`).
 - [x] Crear seed inicial: 18 puntos verdes, 4 recompensas oficiales, usuario de prueba (Iván, 240 PUNTOS).
 
 **Commits:** `57277ce`, `3ebd789`, `f1dae26`
 
-## Fase 2 â€” AutenticaciÃ³n y perfil
+## Fase 2 â€” AutenticaciÃ³n y perfil (completada)
 
-- [ ] Implementar `AuthModule` con `@nestjs/authentication`.
-- [ ] `POST /api/v1/auth/register` (registro + token Bearer).
-- [ ] `POST /api/v1/auth/login` (login + rate limit con `@nestjs/throttler`).
-- [ ] `POST /api/v1/auth/logout` (revocaciÃ³n de token).
-- [ ] `GET /api/v1/user/profile` (perfil, saldo, mÃ©tricas, cupones activos, nivel).
-- [ ] `PUT /api/v1/user/profile` (actualizaciÃ³n de nombre/sector/contraseÃ±a).
-- [ ] Guards/decoradores para rutas pÃºblicas y protegidas.
-- [ ] Pruebas unitarias/e2e de auth y perfil.
+- [x] Implementar `AuthModule` con `@nestjs/authentication`.
+- [x] `POST /api/v1/auth/register` (registro + token Bearer).
+- [x] `POST /api/v1/auth/login` (login + rate limit con `@nestjs/throttler`).
+- [x] `POST /api/v1/auth/logout` (revocaciÃ³n de token).
+- [x] `GET /api/v1/user/profile` (perfil, saldo, mÃ©tricas, cupones activos, nivel).
+- [x] `PUT /api/v1/user/profile` (actualizaciÃ³n de nombre/sector/contraseÃ±a).
+- [x] Guards/decoradores para rutas pÃºblicas y protegidas.
+- [x] Pruebas unitarias/e2e de auth y perfil.
+
+**Notas:** JWT access (15m) + refresh opaco persistido en Postgres (`refresh_tokens`, `revoked_refresh_families`); logout revoca la familia del refresh token. Se añadió `POST /auth/refresh`. `AUTH_SECRET` ahora exige ≥32 caracteres.
 
 ## Fase 3 â€” Puntos verdes y entregas
 
@@ -48,7 +50,7 @@ Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 - [ ] Implementar `RewardsModule` y `RedemptionsModule`.
 - [ ] `GET /api/v1/rewards` (catÃ¡logo, filtro categorÃ­a, `user_active_count`, `can_afford`).
 - [ ] `GET /api/v1/rewards/:id` (detalle + cupones activos del usuario).
-- [ ] `POST /api/v1/rewards/redeem` (canje transaccional con `SELECT ... FOR UPDATE`).
+- [ ] `POST /api/v1/redemptions` (canje transaccional con `SELECT ... FOR UPDATE`).
 - [ ] GeneraciÃ³n QR irrepetible (UUID v4 + HMAC SHA-256, payload `RQ-METRO|...`).
 - [ ] GeneraciÃ³n cupÃ³n alfanumÃ©rico Ãºnico (10 chars, sin `0,1,O,I`).
 - [ ] `GET /api/v1/redemptions` (filtros `status`, `reward_id`).

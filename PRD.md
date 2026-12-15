@@ -82,8 +82,8 @@
 | `recycling_stations` | `id`, `code`, `name`, `zone` (NORTE/CENTRO/SUR/VALLES), `address`, `latitude` (numeric 10,7), `longitude` (numeric 10,7), `status` (ONLINE/MAINTENANCE/FULL), `fill_percentage` (smallint), `accepted_materials` (jsonb), `schedule` |
 | `deliveries` | `id`, `user_id` (FK), `station_id` (FK), `qr_session_token`, `total_weight_kg`, `containers_diverted`, `points_earned`, `rain_bonus_applied` (bool), timestamps |
 | `delivery_items` | `id`, `delivery_id` (FK), `material` (PET/ALUMINUM/CARDBOARD), `units`, `weight_kg` |
-| `rewards` | `id`, `brand`, `title`, `subtitle`, `category` (transporte/comida/cine), `points_cost` (int), `original_price`, `redemption_type` (QR_TICKET/COUPON_CODE), `image_url`, `logo_url`, `terms`, `is_active` (bool) |
-| `redemptions` | `id`, `user_id` (FK), `reward_id` (FK), `unique_uuid` (uuid v4), `coupon_code` (varchar 10, unique, nullable), `qr_payload` (text, nullable), `qr_hmac` (varchar 64), `status` (ACTIVE/USED/EXPIRED), `points_spent`, `used_at`, `expires_at`, timestamps |
+| `rewards` | `id`, `brand`, `title`, `subtitle`, `category` (transporte/comida/cine), `points_cost` (int), `original_price`, `promo_price`, `redemption_type` (QR_TICKET/COUPON_CODE), `image_url`, `logo_url`, `terms`, `is_active` (bool) |
+| `redemptions` | `id`, `user_id` (FK), `reward_id` (FK), `unique_uuid` (uuid v4), `coupon_code` (varchar 10, unique, nullable), `qr_payload` (text, nullable), `qr_signature` (varchar 64), `status` (ACTIVE/USED/EXPIRED), `points_spent`, `used_at`, `expires_at`, timestamps |
 | `point_transactions` | `id`, `user_id` (FK), `type` (EARN_DELIVERY/EARN_RAIN_BONUS/SPEND_REDEMPTION), `amount` (int +/-), `balance_after`, `reference_type`, `reference_id`, timestamps |
 
 ## 8. Catálogo oficial de recompensas (seed)
@@ -140,10 +140,15 @@
 ### 10.4 Recompensas y canjes
 - `GET /rewards` (Bearer): catálogo activo; filtro `category`; incluye `user_active_count` y `can_afford`.
 - `GET /rewards/:id` (Bearer): detalle + locales + cupones activos del usuario para esa recompensa.
-- `POST /rewards/redeem` (Bearer): canjea recompensa (descuenta puntos, crea redemption irrepetible).
+- `POST /redemptions` (Bearer): canjea recompensa (descuenta puntos, crea redemption irrepetible).
 - `GET /redemptions` (Bearer): lista de cupones/QR; filtros `status`, `reward_id`.
 - `GET /redemptions/:id` (Bearer): detalle de cupón/QR.
 - `PATCH /redemptions/:id/mark-used` (Bearer/validador): marca `USED`; si ya usado responde 409.
+
+### 10.5 Contrato de respuesta (según `Backend_Especificaciones.md`)
+- Éxito: `{ "success": true, "data": { ... } }`, claves en `snake_case` (`points_balance`, `access_token`, `token_type: "Bearer"`...). Respuestas 204 sin cuerpo.
+- Error: `{ "success": false, "statusCode", "error", "message", "path", "timestamp" }`.
+- Registro exige `password_confirmation`; login con throttle 10/min; logout sin cuerpo revoca todas las sesiones (con `refresh_token` revoca solo esa).
 
 ## 11. Requisitos no funcionales
 

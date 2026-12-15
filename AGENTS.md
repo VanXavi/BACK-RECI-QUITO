@@ -31,3 +31,48 @@ When a task depends on how the app behaves in production - an error users hit, a
 
 - The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
 - Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+
+## Convenciones del proyecto RECI-QUITO
+
+Fuente de verdad funcional: `Backend_Especificaciones.md` (el documento original, pensado en Laravel y traducido a NestJS). Ante cualquier duda de estructura de datos o de respuesta, **se respeta ese documento**; `PRD.md` y `ROADMAP.md` derivan de él. Las fases pendientes están en `ROADMAP.md`.
+
+### Contrato de la API
+- Prefijo global `/api/v1`. Documentación Scalar en `/docs` y OpenAPI en `/docs/openapi.json` (fuera del prefijo).
+- Éxito: `{ "success": true, "data": ... }`. Lo aplica `ResponseEnvelopeInterceptor` (global, vía `APP_INTERCEPTOR`): los controladores devuelven el objeto en camelCase y el interceptor lo convierte a **snake_case**. No envolver ni convertir a mano. Respuestas 204 sin cuerpo.
+- Error: `{ "success": false, "statusCode", "error", "message", "path", "timestamp" }` (`HttpExceptionFilter`). Validación = 422, no autenticado = 401, no encontrado = 404, conflicto/reuso de QR o cupón = 409.
+- Los **campos de entrada también son snake_case** (`password_confirmation`, `refresh_token`, `reward_id`...). Los esquemas Zod definen esas claves tal cual.
+- Terminología: siempre **PUNTOS** (`points_balance`, `points_cost`); nunca "Eco-Puntos".
+- Canje: `POST /redemptions` (no `/rewards/redeem`). Columna `qr_signature` (no `qr_hmac`).
+
+### Autenticación
+- `@nestjs/authentication`: guard **global**; toda ruta es protegida salvo las marcadas con `@Public()`. Usuario actual con `@CurrentUser() user: UserRow`.
+- Access JWT de 15 min + refresh token opaco persistido en Postgres (`refresh_tokens`, `revoked_refresh_families`). El logout sin `refresh_token` revoca todas las sesiones.
+- Contraseñas con `PasswordHasher` de la librería (scrypt); nunca devolver `password`. `AUTH_SECRET` debe tener ≥32 caracteres.
+- Throttling con `@nestjs/throttler`: global 120/min; login 10/min (`@Throttle` por ruta).
+
+### Datos y transacciones
+- Drizzle ORM. Cambios de esquema en `src/core/database/schema/index.ts` + `bun run db:generate` (genera migración en `src/core/database/migrations/`, no editar a mano). Renombres de columna piden confirmación interactiva en drizzle-kit.
+- Canjes y entregas van dentro de `db.transaction`; el canje bloquea al usuario con `SELECT ... FOR UPDATE`. `point_transactions` es historial inmutable (solo inserts).
+- `qr_session_token` de entregas es único; `unique_uuid` y `coupon_code` de canjes también.
+
+### Documentación (Scalar) por variables de entorno
+- `DOCS_PUBLIC=true` → libre. Si no, HTTP Basic con `DOCS_USER` / `DOCS_PASSWORD` (obligatorias en ese caso; la app no arranca sin ellas). Código en `src/core/docs/setup-docs.ts`; el nombre mostrado sale de `APP_NAME`.
+- **Todo endpoint nuevo se documenta** con un `<modulo>.docs.ts` (summary, description, ejemplos de request/response/errores) usando los helpers de `src/core/docs/openapi.helpers.ts`; ver `src/core/docs/README.md`. Un e2e verifica que cada operación tenga resumen, descripción, tag y ejemplos.
+
+### Estructura del código
+- `src/modules/<dominio>/` = **negocio**. Subcarpetas por rol: `controllers/`, `services/`, `repositories/`, `schemas/` (Zod), `providers/`, `stores/`, `utils/`; el `*.module.ts` en la raíz del módulo. Solo se crean las carpetas que se usan.
+- `src/core/` = **configuración general y transversal**: `config/` (env), `database/` (módulo, esquema, migraciones, seed), `common/` (filtros, interceptores, guards), `docs/`. Los módulos de negocio pueden importar de `core/`, nunca al revés.
+- Imports relativos terminan en `.js`. Un módulo no importa los internos de otro salvo repositorios exportados (p. ej. `UsersRepository` de `auth`).
+
+### Build, tests y calidad
+- Build con **SWC** (`nest-cli.json`, `typeCheck: true`). `bun run build`, `bun run lint`.
+- Tres niveles de prueba; cada cambio de lógica debe llevar tests en el nivel que corresponda:
+  - **Unitarias** (`bun run test`): `src/**/*.spec.ts` junto al código, con dobles (`vi.fn()`). Servicios, controladores (delegación), schemas, utilidades, filtros, interceptores.
+  - **Integración** (`bun run test:integration`): `test/integration/*.int-spec.ts`. Repositorios, stores y servicios contra **SQL real** con PGlite (PostgreSQL en memoria) y las migraciones reales (`test/helpers/test-db.ts`). Aquí van constraints, transacciones y concurrencia.
+  - **E2E** (`bun run test:e2e`): `test/e2e/*.e2e-spec.ts`. App completa por HTTP con `createTestApp()` (BD real en memoria). El rate limit está desactivado por defecto; se prueba aparte con `{ throttle: true }`.
+  - `bun run test:all` ejecuta las tres. No se necesita Postgres externo.
+- Las variables de entorno de test están en `test/helpers/setup-env.ts` (deben existir antes de importar `AppModule`).
+- Vitest con `vi.fn()`. Estilo de commits: Conventional Commits en español (`feat:`, `fix:`, `docs:`, `test:`).
+
+### Documentación por módulo
+- Cada módulo de `src/modules/` y cada carpeta de `src/core/` tiene un `README.md` que explica qué hace, endpoints, archivos y reglas. **Al cambiar un módulo, actualizar su README**; al crear uno nuevo, añadirlo.
