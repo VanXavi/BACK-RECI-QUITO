@@ -1,0 +1,38 @@
+# Una sola instancia de la API + PostgreSQL. Sin Redis: jobs y caché corren en el proceso.
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: reciquito
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
+      POSTGRES_DB: reciquito
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reciquito"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://reciquito:${POSTGRES_PASSWORD}@db:5432/reciquito
+      AUTH_SECRET: ${AUTH_SECRET:?define AUTH_SECRET (>=32 caracteres)}
+      VALIDATOR_API_KEY: ${VALIDATOR_API_KEY:-}
+      DOCS_PUBLIC: ${DOCS_PUBLIC:-false}
+      DOCS_USER: ${DOCS_USER:-}
+      DOCS_PASSWORD: ${DOCS_PASSWORD:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    stop_grace_period: 20s
+
+volumes:
+  pgdata:
