@@ -12,7 +12,9 @@ Clima por sector y **regla del bono por lluvia**. No expone endpoints: lo consum
 
 Contrato abstracto en `providers/weather.provider.ts`. Hoy `MockWeatherProvider`: clima **simulado y determinista** por zona y bloque de 3 horas (hora de Quito, UTC-5), con más lluvia por la tarde y temperaturas plausibles del altiplano (valles más cálidos; la lluvia enfría 2 °C). Para fijarlo: `WEATHER_MOCK_CONDITION=RAIN` (útil en demos y tests; el `source` pasa a `mock:forced`).
 
-**Para integrar un proveedor real** (Open-Meteo, INAMHI…): crear otra clase que extienda `WeatherProvider`, devolver `{ temperatureC, condition, precipitationMm, source }` y cambiar el `useClass` en `weather.module.ts`. Nada más cambia.
+**Clima real (OpenWeather):** con `OPENWEATHER_API_KEY` definida, `weather.module.ts` usa `OpenWeatherProvider` (`providers/openweather-weather.provider.ts`): una consulta por zona a `/data/2.5/weather` con coordenadas representativas de Norte/Centro/Sur/Valles, caché en memoria de 10 min, timeout de 3 s y, si falla, el simulado (`source: mock:fallback`). Si además se fija `WEATHER_MOCK_CONDITION`, manda el simulado. La clave nunca se registra en logs. Mapeo: 2xx→STORM, 3xx y 500/520→LIGHT_RAIN, resto de 5xx→RAIN, 800/801→CLEAR, el resto→CLOUDY.
+
+**Para integrar otro proveedor** (Open-Meteo, INAMHI…): crear otra clase que extienda `WeatherProvider`, devolver `{ temperatureC, condition, precipitationMm, source }` y cambiar el `useClass` en `weather.module.ts`. Nada más cambia.
 
 ## Archivos
 

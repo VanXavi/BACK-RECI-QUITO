@@ -17,5 +17,6 @@ Variables de entorno validadas con Zod en `env.ts` (`validateEnv`, `getEnv`, cac
 | `DB_POOL_MAX` | Conexiones máximas a Postgres. Defecto 10. |
 | `LOG_LEVEL` / `LOG_FORMAT` | Nivel (`error`…`verbose`) y formato (`json`/`pretty`) del logger. Ver `core/logging`. |
 | `WEATHER_MOCK_CONDITION` | Opcional. Fija el clima simulado (`CLEAR`, `CLOUDY`, `LIGHT_RAIN`, `RAIN`, `STORM`). |
+| `OPENWEATHER_API_KEY` | Opcional. Activa el clima real de OpenWeather (con fallback al simulado). Secreto: solo en `.env`/entorno. |
 | `VALIDATOR_API_KEY` | Opcional (≥16). Habilita la cabecera `X-Validator-Key` en `PATCH /redemptions/:id/mark-used`. |
 | `DOCS_PUBLIC` | `true` = docs abiertas; si no, exige `DOCS_USER` y `DOCS_PASSWORD`. |
