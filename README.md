@@ -18,11 +18,15 @@ NestJS 12 · Fastify · TypeScript ESM · PostgreSQL + Drizzle · `@nestjs/authe
 | [`config`](./src/core/config/README.md) | ✅ | Variables de entorno |
 | [`database`](./src/core/database/README.md) | ✅ | Esquema, migraciones, seed |
 | [`docs`](./src/core/docs/README.md) | ✅ | Scalar + OpenAPI |
+| [`logging`](./src/core/logging/README.md) | ✅ | Logger de Nest, request id, log de acceso |
+| [`cache`](./src/core/cache/README.md) | ✅ | Caché en memoria de catálogo y estaciones |
 | [`recycling`](./src/modules/recycling/README.md) | ✅ | Puntos verdes y entregas |
 | [`rewards`](./src/modules/rewards/README.md) | ✅ | Catálogo de recompensas |
 | [`redemptions`](./src/modules/redemptions/README.md) | ✅ | Canjes, QR/cupones, validación de uso |
 | [`dashboard`](./src/modules/dashboard/README.md) | ✅ | Resumen de Inicio y estado pluvial |
 | [`weather`](./src/modules/weather/README.md) | ✅ | Clima por sector y regla del bono por lluvia |
+| [`health`](./src/modules/health/README.md) | ✅ | Sondas `/health` y `/ready` |
+| [`maintenance`](./src/modules/maintenance/README.md) | ✅ | Tareas periódicas en el proceso (caducidad de canjes, limpieza) |
 
 Avance detallado en [ROADMAP.md](./ROADMAP.md) y [STATUS.md](./STATUS.md).
 

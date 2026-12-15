@@ -1,4 +1,4 @@
-﻿# ROADMAP â€” RECI-QUITO Backend
+# ROADMAP â€” RECI-QUITO Backend
 
 Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 
@@ -74,12 +74,14 @@ Plan de implementaciÃ³n por fases. Basado en `PRD.md`.
 
 ## Fase 6 â€” DocumentaciÃ³n, calidad y despliegue
 
-- [ ] Documentar API con Swagger/Scalar (OpenAPI) y ejemplos de request/response.
-- [ ] Estandarizar respuestas de Ã©xito/error en todos los endpoints.
+- [x] Documentar API con Swagger/Scalar (OpenAPI) y ejemplos de request/response.
+- [x] Estandarizar respuestas de Ã©xito/error en todos los endpoints.
 - [ ] AÃ±adir pruebas e2e para flujos crÃ­ticos (registroâ†’entregaâ†’canjeâ†’validaciÃ³n).
-- [ ] Configurar CI (lint, test, build).
-- [ ] Preparar configuraciÃ³n de producciÃ³n (envs, migraciones, arranque `0.0.0.0`).
+- [x] Configurar CI (lint, test, build).
+- [x] Preparar configuraciÃ³n de producciÃ³n (envs, migraciones, arranque `0.0.0.0`).
 - [ ] (Opcional) Integrar NestJS Observe para trazas/mÃ©tricas/logs en producciÃ³n.
+
+**Notas (instancia única + solo PostgreSQL, sin Redis):** CI en `.github/workflows/ci.yml`; `Dockerfile` + `docker-compose.yml` + `docs/DEPLOY.md`; migraciones al arrancar (`core/database/migrate.ts`); `/health` y `/ready`; cierre ordenado y `TRUST_PROXY`; jobs en proceso (`maintenance`), caché en memoria (`core/cache`), caducidad de canjes a 30 días e `Idempotency-Key` en `POST /redemptions`. Pendiente: e2e del recorrido completo registro→entrega→canje→validación y, opcional, NestJS Observe.
 
 ## Hitos de aceptaciÃ³n
 

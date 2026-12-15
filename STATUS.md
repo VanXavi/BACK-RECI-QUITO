@@ -75,3 +75,12 @@ El proyecto está en fase de arranque. Existe la base de NestJS 12 con TypeScrip
 - `DashboardModule`: `GET /dashboard/summary` (saldo, impacto, nivel, meta dinámica, recompensas rápidas, últimas entregas) y `GET /dashboard/pluvial-status`.
 - `WeatherModule`: regla del bono por lluvia (+10 % con llovizna/lluvia/tormenta) con fuente de clima intercambiable (hoy simulada). Las entregas ya no dependen de un interruptor global sino del clima del sector del usuario.
 - Próximo: Fase 6 (documentación, calidad y despliegue).
+
+## Actualización — Operación y robustez (instancia única + PostgreSQL)
+
+- Health checks (`/health`, `/ready`), cierre ordenado con cierre del pool, `TRUST_PROXY`.
+- Jobs en proceso (`@nestjs/schedule`): caducidad de canjes (30 días, sin devolver PUNTOS), limpieza de refresh tokens y de claves de idempotencia.
+- Caché en memoria (catálogo 60 s, estaciones 5 min), solo datos globales.
+- `Idempotency-Key` opcional en `POST /redemptions` (tabla `idempotency_keys`, migración 0004).
+- `Dockerfile`, `docker-compose.yml`, CI de GitHub Actions y `docs/DEPLOY.md`.
+- Sin Redis: si algún día hay más de una instancia, la caché, los jobs y el rate limit deben pasar a un almacén compartido.

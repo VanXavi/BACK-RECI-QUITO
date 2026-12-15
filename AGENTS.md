@@ -63,6 +63,11 @@ Fuente de verdad funcional: `Backend_Especificaciones.md` (el documento original
 - Siempre el `Logger` de NestJS (`new Logger(Clase.name)`), nunca `console.log`. Una línea por petición con `x-request-id`; ver `src/core/logging/README.md`.
 - **Nunca** registrar contraseñas, tokens, emails, cuerpos ni query strings. Eventos de negocio en `log`, rechazos esperados en `warn`, fallos inesperados en `error`.
 
+### Operación (instancia única + solo PostgreSQL)
+- **No hay Redis.** Tareas periódicas con `@nestjs/schedule` dentro del proceso (`modules/maintenance`), cada una atómica e idempotente. Caché solo en memoria (`core/cache`) y solo para datos **globales** (catálogo, estaciones); nunca por usuario. Lo que deba sobrevivir a un reinicio va en Postgres (p. ej. `idempotency_keys`).
+- Canje con `Idempotency-Key` opcional; cupones/QR caducan a `REDEMPTION_TTL_DAYS` (30) sin devolver PUNTOS.
+- `/health` y `/ready` fuera de `/api/v1` y sin envelope. Despliegue: `Dockerfile`, `docker-compose.yml`, `docs/DEPLOY.md`; migraciones al arrancar con `core/database/migrate.ts`.
+
 ### Estructura del código
 - `src/modules/<dominio>/` = **negocio**. Subcarpetas por rol: `controllers/`, `services/`, `repositories/`, `schemas/` (Zod), `providers/`, `stores/`, `utils/`; el `*.module.ts` en la raíz del módulo. Solo se crean las carpetas que se usan.
 - `src/core/` = **configuración general y transversal**: `config/` (env), `database/` (módulo, esquema, migraciones, seed), `common/` (filtros, interceptores, guards), `docs/`. Los módulos de negocio pueden importar de `core/`, nunca al revés.
