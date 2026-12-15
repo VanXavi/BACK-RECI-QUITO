@@ -28,6 +28,7 @@ Las de `.env.example`. Obligatorias: `DATABASE_URL`, `AUTH_SECRET` (≥ 32 carac
 | `VALIDATOR_API_KEY` | Clave del validador de cupones (≥ 16 caracteres). Sin ella el validador queda desactivado. |
 | `LOG_LEVEL` / `LOG_FORMAT` | Por defecto `log` y JSON en producción. |
 | `REDEMPTION_TTL_DAYS` | Caducidad de cupones/QR (30). |
+| `ADMIN_EMAILS` / `ADMIN_PASSWORD` | Administradores del panel: correos separados por comas y una contraseña común (≥ 12). Se crean/promueven al arrancar y los correos que quites pierden el rol. Usa una contraseña propia y no la subas al repositorio. |
 | `DB_POOL_MAX` | Conexiones máximas a Postgres (10). |
 
 ## Copias de seguridad

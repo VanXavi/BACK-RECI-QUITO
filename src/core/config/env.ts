@@ -23,12 +23,22 @@ const envSchema = z.object({
   JOBS_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
   CACHE_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  ADMIN_EMAILS: z
+    .string()
+    .default('')
+    .transform((v) => [...new Set(v.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean))])
+    .pipe(z.array(z.email().max(255))),
+  // Vacío (p. ej. `ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}` en docker-compose) equivale a no definirla.
+  ADMIN_PASSWORD: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(12, 'ADMIN_PASSWORD must be at least 12 characters').optional()),
   DOCS_PUBLIC: z
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
   DOCS_USER: z.string().min(1).optional(),
   DOCS_PASSWORD: z.string().min(1).optional(),
+}).refine((env) => env.ADMIN_EMAILS.length === 0 || env.ADMIN_PASSWORD, {
+  message: 'ADMIN_PASSWORD is required when ADMIN_EMAILS is set',
+  path: ['ADMIN_PASSWORD'],
 }).refine((env) => env.DOCS_PUBLIC || (env.DOCS_USER && env.DOCS_PASSWORD), {
   message: 'DOCS_USER and DOCS_PASSWORD are required when DOCS_PUBLIC is not true',
   path: ['DOCS_USER'],

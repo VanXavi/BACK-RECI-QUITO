@@ -32,6 +32,8 @@ services:
       DOCS_PASSWORD: ${DOCS_PASSWORD:-}
       CORS_ORIGIN: ${CORS_ORIGIN:-*}
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     stop_grace_period: 20s
 
 volumes:
