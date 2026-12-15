@@ -24,7 +24,8 @@ export class StationsService {
   constructor(private readonly stations: StationsRepository) {}
 
   async list(query: ListStationsQuery) {
-    const rows = await this.stations.list(query);
+    const { radius_km: radiusKm, ...filter } = query;
+    const rows = await this.stations.list({ ...filter, radiusKm });
     return rows.map(toDto);
   }
 

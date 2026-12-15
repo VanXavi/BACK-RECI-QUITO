@@ -6,5 +6,6 @@ import { RewardsService } from './services/rewards.service.js';
 @Module({
   controllers: [RewardsController],
   providers: [RewardsService, RewardsRepository],
+  exports: [RewardsRepository],
 })
 export class RewardsModule {}

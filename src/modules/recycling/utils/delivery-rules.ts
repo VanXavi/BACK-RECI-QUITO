@@ -15,9 +15,6 @@ export const POINTS_PER_KG: Record<Material, number> = {
   CARDBOARD: 4,
 };
 
-/** Multiplicador cuando hay bono por lluvia (PRD 6.6). */
-export const RAIN_BONUS_MULTIPLIER = 1.1;
-
 /** Envases desviados = peso / peso unitario (redondeo hacia abajo, tolerante a error de coma flotante). */
 export function containersFor(material: Material, weightKg: number): number {
   return Math.floor(weightKg / UNIT_WEIGHT_KG[material] + 1e-9);

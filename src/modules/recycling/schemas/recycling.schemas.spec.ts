@@ -11,6 +11,15 @@ describe('recycling schemas', () => {
     expect(listStationsQuerySchema.safeParse({ lat: '999', lng: '0' }).success).toBe(false);
   });
 
+  it('stations query: status and radius_km', () => {
+    expect(listStationsQuerySchema.parse({ lat: '-0.2', lng: '-78.5', radius_km: '5', status: 'ONLINE' })).toEqual({
+      lat: -0.2, lng: -78.5, radius_km: 5, status: 'ONLINE',
+    });
+    expect(listStationsQuerySchema.safeParse({ radius_km: '5' }).success).toBe(false);
+    expect(listStationsQuerySchema.safeParse({ lat: '0', lng: '0', radius_km: '0' }).success).toBe(false);
+    expect(listStationsQuerySchema.safeParse({ status: 'BROKEN' }).success).toBe(false);
+  });
+
   it('delivery: valid body, bounds and duplicate materials', () => {
     const ok = { station_id: 1, qr_session_token: token, items: [{ material: 'PET', weight_kg: 1.2 }] };
     expect(createDeliverySchema.safeParse(ok).success).toBe(true);

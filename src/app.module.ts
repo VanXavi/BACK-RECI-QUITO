@@ -9,6 +9,8 @@ import { DatabaseModule } from './core/database/database.module.js';
 import { RecyclingModule } from './modules/recycling/recycling.module.js';
 import { RedemptionsModule } from './modules/redemptions/redemptions.module.js';
 import { RewardsModule } from './modules/rewards/rewards.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { WeatherModule } from './modules/weather/weather.module.js';
 import { UserModule } from './modules/user/user.module.js';
 
 @Module({
@@ -25,6 +27,8 @@ import { UserModule } from './modules/user/user.module.js';
     RecyclingModule,
     RewardsModule,
     RedemptionsModule,
+    WeatherModule,
+    DashboardModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { MATERIALS } from '../utils/delivery-rules.js';
 
 export const zoneEnum = z.enum(['NORTE', 'CENTRO', 'SUR', 'VALLES']);
+export const stationStatusEnum = z.enum(['ONLINE', 'MAINTENANCE', 'FULL']);
 export const materialEnum = z.enum(MATERIALS as [string, ...string[]]) as z.ZodEnum<{
   PET: 'PET'; ALUMINUM: 'ALUMINUM'; CARDBOARD: 'CARDBOARD';
 }>;
@@ -9,12 +10,18 @@ export const materialEnum = z.enum(MATERIALS as [string, ...string[]]) as z.ZodE
 export const listStationsQuerySchema = z
   .object({
     zone: zoneEnum.optional(),
+    status: stationStatusEnum.optional(),
     lat: z.coerce.number().min(-90).max(90).optional(),
     lng: z.coerce.number().min(-180).max(180).optional(),
+    radius_km: z.coerce.number().positive().max(100).optional(),
   })
   .refine((q) => (q.lat === undefined) === (q.lng === undefined), {
     message: 'lat and lng must be sent together',
     path: ['lat'],
+  })
+  .refine((q) => q.radius_km === undefined || q.lat !== undefined, {
+    message: 'radius_km requires lat and lng',
+    path: ['radius_km'],
   });
 export type ListStationsQuery = z.infer<typeof listStationsQuerySchema>;
 

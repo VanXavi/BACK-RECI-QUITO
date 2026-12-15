@@ -1,14 +1,11 @@
-import { resetEnvCache } from '../../../core/config/env.js';
-import { FlagPluvialBonusProvider } from './pluvial-bonus.provider.js';
+import { WeatherPluvialBonusProvider } from './pluvial-bonus.provider.js';
 
-describe('FlagPluvialBonusProvider', () => {
-  const original = { ...process.env };
-  afterEach(() => { process.env = { ...original }; resetEnvCache(); });
-
-  it('is 1 by default and 1.10 when RAIN_BONUS_ACTIVE=true', async () => {
-    process.env.RAIN_BONUS_ACTIVE = 'false'; resetEnvCache();
-    expect(await new FlagPluvialBonusProvider().multiplierFor()).toBe(1);
-    process.env.RAIN_BONUS_ACTIVE = 'true'; resetEnvCache();
-    expect(await new FlagPluvialBonusProvider().multiplierFor()).toBe(1.1);
+describe('WeatherPluvialBonusProvider', () => {
+  it('returns the multiplier of the sector pluvial status', async () => {
+    const weather = { getPluvialStatus: vi.fn().mockResolvedValueOnce({ multiplier: 1.1 }).mockResolvedValueOnce({ multiplier: 1 }) };
+    const provider = new WeatherPluvialBonusProvider(weather as never);
+    expect(await provider.multiplierFor('Quitumbe')).toBe(1.1);
+    expect(weather.getPluvialStatus).toHaveBeenCalledWith('Quitumbe');
+    expect(await provider.multiplierFor(null)).toBe(1);
   });
 });

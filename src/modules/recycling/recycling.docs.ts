@@ -33,13 +33,15 @@ export const RecyclingDocs = {
       description:
         'Devuelve los **18 Puntos Verdes de Quito** (Norte, Centro, Sur y Valles) para pintar el mapa de la app. ' +
         'Con `lat` y `lng` (siempre juntas) cada estación incluye `distance_km` (Haversine) y la lista llega **ordenada de la más cercana a la más lejana**; ' +
-        'sin coordenadas `distance_km` es `null` y el orden es por id. `zone` filtra por zona. `status` indica si la estación puede recibir entregas (`ONLINE`).',
+        'sin coordenadas `distance_km` es `null` y el orden es por id. `zone` y `status` filtran por zona y estado; `radius_km` (requiere `lat`/`lng`) deja solo las estaciones a esa distancia o menos. `status` indica si la estación puede recibir entregas (`ONLINE`).',
     }),
     ApiQuery({ name: 'zone', required: false, enum: ['NORTE', 'CENTRO', 'SUR', 'VALLES'], description: 'Filtra por zona.' }),
+    ApiQuery({ name: 'status', required: false, enum: ['ONLINE', 'MAINTENANCE', 'FULL'], description: 'Filtra por estado operativo.' }),
+    ApiQuery({ name: 'radius_km', required: false, type: Number, example: 5, description: 'Radio máximo en km (1–100; requiere `lat` y `lng`).' }),
     ApiQuery({ name: 'lat', required: false, type: Number, example: -0.1807, description: 'Latitud del usuario (requiere `lng`).' }),
     ApiQuery({ name: 'lng', required: false, type: Number, example: -78.4678, description: 'Longitud del usuario (requiere `lat`).' }),
     ApiOkEnvelope(200, 'Estaciones (con distancia si se enviaron coordenadas).', [station, { ...station, id: 2, code: 'ST-002', name: 'Parque Bicentenario', distance_km: 4.1 }]),
-    ApiValidationError(`${path}/stations`, ['lat: lat and lng must be sent together']),
+    ApiValidationError(`${path}/stations`, ['lat: lat and lng must be sent together', 'radius_km: radius_km requires lat and lng']),
     ApiUnauthorized(`${path}/stations`),
   ),
 

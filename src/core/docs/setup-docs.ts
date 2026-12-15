@@ -107,6 +107,7 @@ export function setupDocs(app: INestApplication, env: Env): void {
     .addTag('Reciclaje', 'Mapa de los 18 Puntos Verdes y registro e historial de entregas que acreditan PUNTOS.')
     .addTag('Recompensas', 'Catálogo de recompensas con saldo y cupones activos del usuario.')
     .addTag('Canjes', 'Canje de PUNTOS por QR y cupones irrepetibles, y su validación de uso.')
+    .addTag('Inicio', 'Pantalla Inicio: resumen del usuario y estado pluvial con bono por lluvia.')
     .build();
   const document = SwaggerModule.createDocument(app, config);
 
