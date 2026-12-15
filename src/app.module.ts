@@ -6,6 +6,7 @@ import { validateEnv } from './core/config/env.js';
 import { ResponseEnvelopeInterceptor } from './core/common/interceptors/response-envelope.interceptor.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { DatabaseModule } from './core/database/database.module.js';
+import { RecyclingModule } from './modules/recycling/recycling.module.js';
 import { UserModule } from './modules/user/user.module.js';
 
 @Module({
@@ -19,6 +20,7 @@ import { UserModule } from './modules/user/user.module.js';
     DatabaseModule,
     AuthModule,
     UserModule,
+    RecyclingModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
