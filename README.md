@@ -53,7 +53,7 @@ Las pruebas unitarias viven junto al código (*.spec.ts).
 - PostgreSQL instalado y en ejecución (local o en la nube, con una base de datos creada para el proyecto).
 
 
-******************************************INSTALACION PASOS(OBLIGATORIO)*********************************************************
+
 
 ## Instalación y Puesta en Marcha (Paso a Paso)
 Ejecuta estos comandos dentro de la carpeta raíz del repositorio backend (BACK-RECI-QUITO):
